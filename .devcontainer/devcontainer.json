@@ -1,0 +1,9 @@
+{
+  "name": "Greybourse",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:24",
+  "postCreateCommand": "npm ci",
+  "postAttachCommand": "npm run demo",
+  "forwardPorts": [3000],
+  "portsAttributes": { "3000": { "label": "Greybourse", "onAutoForward": "openBrowser" } },
+  "customizations": { "codespaces": { "openFiles": ["CONTRIBUTING.md"] } }
+}

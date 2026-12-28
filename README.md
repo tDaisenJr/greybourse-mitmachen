@@ -2,17 +2,24 @@
 
 # Greybourse zum Mitentwickeln
 
-Marktplatz für gebrauchte Uhren mit Clubs und Händlerbörse. Das hier ist eine **Kopie** zum Ausprobieren und Bauen. Nichts davon geht von selbst live. Was gut ist, übernimmt to6i in die echte App.
+[![Tests](https://github.com/tDaisenJr/greybourse-mitmachen/actions/workflows/tests.yml/badge.svg)](https://github.com/tDaisenJr/greybourse-mitmachen/actions/workflows/tests.yml)
 
-Mitmachen darf jeder. Die Rechte am Code bleiben bei to6i, eine eigene Veröffentlichung bitte vorher absprechen. Für Three.js und die Schriften gelten deren Lizenzen, sie liegen jeweils daneben.
+Ein Marktplatz für gebrauchte Uhren mit Händlerbörse, privaten Clubs und einer 3D-Szene am See. Gebaut ohne Framework, mit einer einzigen Abhängigkeit. Und du kannst mitbauen.
 
-## Direkt loslegen
+[![Im Browser starten](https://github.com/codespaces/badge.svg)](https://codespaces.new/tDaisenJr/greybourse-mitmachen?quickstart=1)
 
-- **[Eigene Kopie machen (Fork)](https://github.com/tDaisenJr/greybourse-mitmachen/fork)**: mit kostenlosem GitHub-Konto. Die Kopie gehört dir, du kannst darin alles ändern und to6i deine Verbesserung vorschlagen.
-- **[Code herunterladen (ZIP)](https://github.com/tDaisenJr/greybourse-mitmachen/archive/refs/heads/main.zip)**: ohne Konto. Zum Ansehen und Ausprobieren auf deinem Rechner.
-- **[Idee oder Fehler melden](https://github.com/tDaisenJr/greybourse-mitmachen/issues/new)**: mit GitHub-Konto, ohne Programmieren.
+**Ein Klick, und die App läuft mit Beispieldaten in deinem Browser.** Nichts installieren, nur ein GitHub-Konto. Der erste Start dauert ein paar Minuten und nutzt dein kostenloses Kontingent bei GitHub.
+Anmelden mit `haendler@demo.test` und dem Passwort `unruh-demo`.
 
-Kleine Änderungen gehen auch ohne Installation: in deiner Kopie eine Datei öffnen, auf den Stift tippen, ändern und speichern. Danach in deiner Kopie auf **Contribute** und **Open pull request** tippen, schon liegt der Vorschlag bei to6i.
+[Aufgabe aussuchen](#such-dir-eine-aufgabe) | [Technik ansehen](#so-ist-es-gebaut) | [Eigene Kopie machen](https://github.com/tDaisenJr/greybourse-mitmachen/fork) | [Idee vorschlagen](https://github.com/tDaisenJr/greybourse-mitmachen/issues/new?template=idee.yml) | [ZIP laden](https://github.com/tDaisenJr/greybourse-mitmachen/archive/refs/heads/main.zip)
+
+## Drück mal C
+
+![Die App mit eingeblendeter Code-Spalte: links laufen echte Funktionen und Serveranfragen mit](bilder/code.gif)
+
+In der Demo zeigt die Taste **C**, welcher Code gerade läuft: jede Funktion, jede Anfrage an den Server, mit Zeit in Millisekunden. Du klickst auf etwas und siehst sofort, wo du es ändern kannst.
+
+Nebenbei sind zehn Fundstücke versteckt. Eins davon braucht drei schnelle Klicks auf das Logo.
 
 ## Das kann Greybourse
 
@@ -52,45 +59,172 @@ Dazu kommen eine tägliche Uhrenzeitung, Edelmetallkurse, Suchalarme, Deutsch un
 
 Personen, Angebote und Bewertungen auf den Bildern sind erfunden, die Uhrenbilder sind Symbolbilder.
 
-## In fünf Minuten starten
+## So ist es gebaut
 
-1. [Node.js](https://nodejs.org) ab Version 22.13 installieren und bei GitHub anmelden.
-2. Oben rechts auf **Fork** tippen. Du bekommst deine eigene Kopie. Dann holen und starten, `DEIN-NAME` ersetzen:
-
-       git clone https://github.com/DEIN-NAME/greybourse-mitmachen.git
-       cd greybourse-mitmachen
-       npm install
-       npm run demo
-
-3. http://localhost:3000 öffnen. Die Zugänge für Händler, Sammlerin und Admin stehen im Terminal. Alle Daten sind erfunden.
-
-## So machst du mit
-
-1. Eigenen Zweig anlegen: `git checkout -b mein-vorschlag`
-2. Ändern und im Browser ansehen, auch in Handygröße und im dunklen Modus.
-3. Testen: `npm test`. Alle Tests müssen durchlaufen.
-4. Hochladen: `git push -u origin mein-vorschlag`
-5. Auf GitHub einen **Pull Request** öffnen und kurz schreiben, was besser ist. Ein Bild hilft.
-
-to6i entscheidet, was übernommen wird. Fehler und Ideen ohne Code gehören unter **Issues**. Sicherheitslücken bitte nicht öffentlich schreiben, sondern to6i direkt sagen.
-
-## Wo liegt was?
-
-| Ordner | Inhalt |
+| | |
 |---|---|
-| `public/app.js` | die meisten Seiten der App |
-| `public/profil.js`, `strom.js`, `zeitung.js`, `vintage.js` | Profil, Startseite, Zeitung, Vintage |
-| `public/haus.css` | das Aussehen |
-| `public/shared/` | was Server und Browser gemeinsam nutzen |
-| `src/api.js` | Regeln und Daten auf dem Server |
-| `src/schema.js` | Aufbau der Datenbank |
-| `src/seed.js` | erfundene Beispieldaten |
-| `test/` | automatische Tests |
+| **1** Abhängigkeit | nur `web-push`, für Mitteilungen aufs Handy |
+| **0** Bauschritte | Datei speichern, Seite neu laden, fertig |
+| **155** Endpunkte | in reinem JavaScript, ohne Express |
+| **51** Tabellen | in einer einzigen SQLite-Datei |
+| **69** Tests | in etwa fünf Sekunden durch |
 
-Kein Framework und kein Bauschritt: Datei ändern, speichern, neu laden. Bei Änderungen in `src/` die Demo neu starten.
+```mermaid
+flowchart LR
+  subgraph B[Browser]
+    UI[Oberfläche<br>public/app.js]
+    SEE[3D-Szene<br>Three.js]
+  end
+  subgraph G[Läuft auf beiden Seiten]
+    SH[Katalog, Preise, Aura,<br>Texterkennung, Sprachen<br>public/shared]
+  end
+  subgraph S[Server mit Node.js]
+    HTTP[Anfragen und Schutz<br>src/http.js]
+    API[Regeln<br>src/api.js]
+    DB[(SQLite)]
+  end
+  AUS[Zeitung und<br>Edelmetallkurse]
+  UI -->|JSON| HTTP --> API --> DB
+  UI -.-> SH
+  API -.-> SH
+  AUS --> DB
+  SEE --- UI
+```
 
-## Hausregeln
+Tipp zum Aufklappen auf das, was dich interessiert:
 
-- Texte kurz und einfach, auf Deutsch. Englisch steht in `public/shared/lang/en.js`.
-- Keine Passwörter, Schlüssel oder echten Kundendaten hochladen.
-- Keine Logos oder Fotos von Uhrenmarken einbauen.
+<details>
+<summary><b>Der Trick: Der Server läuft auch im Browser</b></summary>
+<br>
+
+`src/api.js` kennt weder Node noch das Netz. Datenbank, Passwörter und Bilder werden von außen hineingereicht:
+
+```js
+export async function handle(db, env, { method, path, query, body, token })
+```
+
+Auf dem Server steckt `node:sqlite` dahinter. In der Vorschau ist es SQLite als JavaScript, und dieselben Regeln laufen komplett im Browser, ganz ohne Server. Siehe `demo/`.
+
+</details>
+
+<details>
+<summary><b>Ein Endpunkt in einer Zeile</b></summary>
+<br>
+
+So ändert ein Händler seinen Steuersatz, aus `src/kontor.js`:
+
+```js
+r('PUT', '/kontor/rate', D, (c) => {
+  c.db.run('UPDATE users SET vat_rate=? WHERE id=?', num(c.b.rate, 0, 30, 'Steuersatz', 1), c.user.id);
+});
+```
+
+`D` lässt nur geprüfte Händler durch. `num` prüft die Eingabe und meldet Fehler in klarem Deutsch. Die Antwort `{ ok: true }` kommt von selbst.
+
+</details>
+
+<details>
+<summary><b>Oberfläche ohne React</b></summary>
+<br>
+
+Jede Seite ist eine Funktion, die HTML zurückgibt:
+
+```js
+V.hallo = async () => {
+  const { list } = await get('/listings');
+  return page('Hallo', h`<ul>${list.map((l) => h`<li>${l.brand} ${l.model}</li>`)}</ul>`);
+};
+```
+
+Alles in `${}` wird automatisch entschärft, eingeschleuster Code landet also als harmloser Text auf der Seite. Danach ist die Seite unter `#hallo` erreichbar.
+
+</details>
+
+<details>
+<summary><b>Aus einer WhatsApp-Nachricht wird ein Angebot</b></summary>
+<br>
+
+Probier es im Terminal:
+
+```sh
+node -e "import('./public/shared/parser.js').then(m => console.log(m.parseOffers('WTS Rolex 126610LN 2023 full set 11.900')))"
+```
+
+Heraus kommt unter anderem:
+
+```js
+{ type: 'sell', brand: 'Rolex', model: 'Submariner Date', ref: '126610LN', year: 2023, price: 11900, box: 1, papers: 1 }
+```
+
+Das Modell steht nicht in der Nachricht. Die App erkennt es an der Referenz. Ganz ohne KI, nur mit Regeln in `public/shared/parser.js`. Findest du eine Nachricht, an der sie scheitert? [Schick sie uns](https://github.com/tDaisenJr/greybourse-mitmachen/issues/new?title=Text%20nicht%20erkannt&body=Diese%20Nachricht%20wird%20falsch%20erkannt%3A).
+
+</details>
+
+<details>
+<summary><b>Vom Angebot bis zur Bewertung</b></summary>
+<br>
+
+```mermaid
+sequenceDiagram
+  actor K as Käufer
+  participant G as Greybourse
+  actor V as Verkäufer
+  K->>G: Preis vorschlagen
+  G->>V: Mitteilung
+  V->>G: Annehmen oder Gegenvorschlag
+  G->>K: Handel vereinbart
+  V->>G: Zahlung eingegangen
+  V->>G: Verschickt
+  K->>G: Uhr angekommen
+  par verdeckt
+    K->>G: Bewertung
+  and
+    V->>G: Bewertung
+  end
+  Note over G: Sichtbar, wenn beide bewertet haben<br>oder nach 14 Tagen
+```
+
+</details>
+
+<details>
+<summary><b>Sicherheit</b></summary>
+<br>
+
+- Passwörter mit scrypt und eigenem Salz, Sitzungen nur als Hash gespeichert
+- Anmeldung dauert gleich lang, ob es die E-Mail gibt oder nicht
+- strenge Content Security Policy, keine fremden Skripte
+- Grenzen für Anmeldeversuche und Anfragen
+- private Clubs geben Fremden nicht einmal preis, dass es sie gibt
+
+Lücke gefunden? Bitte nicht öffentlich schreiben, sondern to6i direkt.
+
+</details>
+
+## Such dir eine Aufgabe
+
+Alles echte Baustellen. Mit **Übernehmen** sagst du Bescheid, damit niemand doppelt baut.
+
+| Aufgabe | Größe | Wo | |
+|---|---|---|---|
+| **Gaudi Card schließt sich bei „Zurück“**<br>Bleibt offen über der neuen Seite liegen. Vermutlich eine Zeile. | leicht | `public/app.js`, `public/karte.js` | [Übernehmen](https://github.com/tDaisenJr/greybourse-mitmachen/issues/new?title=Ich%20%C3%BCbernehme%3A%20Gaudi%20Card%20schlie%C3%9Ft%20sich%20bei%20%E2%80%9EZur%C3%BCck%E2%80%9C&body=Ich%20m%C3%B6chte%20diese%20Aufgabe%20bauen.%0A%0ASo%20w%C3%BCrde%20ich%20es%20angehen%3A%20) |
+| **Preise auf Englisch einheitlich**<br>Manche stehen noch als 5.350 € statt €5,350 da. | leicht | `public/core.js`, `public/shared/i18n.js` | [Übernehmen](https://github.com/tDaisenJr/greybourse-mitmachen/issues/new?title=Ich%20%C3%BCbernehme%3A%20Preise%20auf%20Englisch%20einheitlich&body=Ich%20m%C3%B6chte%20diese%20Aufgabe%20bauen.%0A%0ASo%20w%C3%BCrde%20ich%20es%20angehen%3A%20) |
+| **Suche verzeiht Tippfehler**<br>„Submarnier“ soll die Submariner finden. Heute sucht die App mit `LIKE`. | mittel | `src/api.js` | [Übernehmen](https://github.com/tDaisenJr/greybourse-mitmachen/issues/new?title=Ich%20%C3%BCbernehme%3A%20Suche%20verzeiht%20Tippfehler&body=Ich%20m%C3%B6chte%20diese%20Aufgabe%20bauen.%0A%0ASo%20w%C3%BCrde%20ich%20es%20angehen%3A%20) |
+| **Neue Sprache: Französisch oder Italienisch**<br>Das System steht, es fehlt das Wörterbuch. | mittel | `public/shared/lang/` | [Übernehmen](https://github.com/tDaisenJr/greybourse-mitmachen/issues/new?title=Ich%20%C3%BCbernehme%3A%20Neue%20Sprache%3A%20Franz%C3%B6sisch%20oder%20Italienisch&body=Ich%20m%C3%B6chte%20diese%20Aufgabe%20bauen.%0A%0ASo%20w%C3%BCrde%20ich%20es%20angehen%3A%20) |
+| **Chat ohne Nachfragen**<br>Der Chat fragt alle 3 Sekunden nach. Schöner wäre ein Strom mit Server-Sent Events. | mittel | `src/http.js`, `src/chat.js` | [Übernehmen](https://github.com/tDaisenJr/greybourse-mitmachen/issues/new?title=Ich%20%C3%BCbernehme%3A%20Chat%20ohne%20Nachfragen&body=Ich%20m%C3%B6chte%20diese%20Aufgabe%20bauen.%0A%0ASo%20w%C3%BCrde%20ich%20es%20angehen%3A%20) |
+| **Browser-Tests**<br>Getestet wird bisher der Server. Es fehlt jemand, der die Oberfläche durchklickt, etwa mit Playwright. | mittel | `test/` | [Übernehmen](https://github.com/tDaisenJr/greybourse-mitmachen/issues/new?title=Ich%20%C3%BCbernehme%3A%20Browser-Tests&body=Ich%20m%C3%B6chte%20diese%20Aufgabe%20bauen.%0A%0ASo%20w%C3%BCrde%20ich%20es%20angehen%3A%20) |
+| **Anmelden mit Passkey**<br>Face ID statt Passwort, mit WebAuthn. | schwer | `src/api.js`, `src/node-env.js` | [Übernehmen](https://github.com/tDaisenJr/greybourse-mitmachen/issues/new?title=Ich%20%C3%BCbernehme%3A%20Anmelden%20mit%20Passkey&body=Ich%20m%C3%B6chte%20diese%20Aufgabe%20bauen.%0A%0ASo%20w%C3%BCrde%20ich%20es%20angehen%3A%20) |
+| **Mehr Leben am See**<br>Neue Boote, Wetter, Figuren oder ein eigenes Fundstück. | frei | `public/see.js`, `public/funde.js` | [Übernehmen](https://github.com/tDaisenJr/greybourse-mitmachen/issues/new?title=Ich%20%C3%BCbernehme%3A%20Mehr%20Leben%20am%20See&body=Ich%20m%C3%B6chte%20diese%20Aufgabe%20bauen.%0A%0ASo%20w%C3%BCrde%20ich%20es%20angehen%3A%20) |
+
+Etwas anderes im Kopf? [Schlag es vor](https://github.com/tDaisenJr/greybourse-mitmachen/issues/new?template=idee.yml).
+
+## Dein erster Beitrag
+
+1. [Im Browser starten](https://codespaces.new/tDaisenJr/greybourse-mitmachen?quickstart=1) oder [Kopie machen](https://github.com/tDaisenJr/greybourse-mitmachen/fork) und auf dem eigenen Rechner arbeiten.
+2. Etwas ändern und neu laden.
+3. Pull Request öffnen und kurz sagen, was besser ist. Die Tests laufen dort von selbst.
+
+to6i schaut sich jeden Vorschlag an und entscheidet, was in die echte App kommt. Nichts geht von allein live.
+
+Befehle, Ordner und Hausregeln stehen in [CONTRIBUTING.md](CONTRIBUTING.md).
+
+Mitmachen darf jeder. Die Rechte am Code bleiben bei to6i, eine eigene Veröffentlichung bitte vorher absprechen. Für Three.js und die Schriften gelten deren Lizenzen, sie liegen jeweils daneben.
