@@ -10,7 +10,7 @@ Mitmachen darf jeder. Die Rechte am Code bleiben bei to6i, eine eigene Veröffen
 - **[Code herunterladen (ZIP)](https://github.com/tDaisenJr/greybourse-mitmachen/archive/refs/heads/main.zip)**: ohne Konto. Zum Ansehen und Ausprobieren auf deinem Rechner.
 - **[Idee oder Fehler melden](https://github.com/tDaisenJr/greybourse-mitmachen/issues/new)**: mit GitHub-Konto, ohne Programmieren.
 
-Kleine Änderungen gehen auch ohne Installation: in deiner Kopie eine Datei öffnen, auf den Stift tippen, ändern und speichern.
+Kleine Änderungen gehen auch ohne Installation: in deiner Kopie eine Datei öffnen, auf den Stift tippen, ändern und speichern. Danach in deiner Kopie auf **Contribute** und **Open pull request** tippen, schon liegt der Vorschlag bei to6i.
 
 ![Der Markt mit Beispieluhren](bilder/markt.jpg)
 
