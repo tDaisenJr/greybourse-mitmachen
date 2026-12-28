@@ -1,0 +1,33 @@
+// Gaudi Maxxing: alles Verspielte an einem Ort. Karte, Tagesspiele, Zahlen und Lesestoff. Der Rest der App bleibt dafür ruhig.
+import { h, raw, get, eur } from './core.js';
+import { rank, FUNDE } from './shared/aura.js';
+import { hand } from './shared/cards.js';
+import { UHRPREISE } from './shared/preise.js';
+import { vorn, bild } from './karte.js';
+import { see } from './see.js';
+import { icon } from './icons.js';
+import { nr } from './fun.js';
+import { loc } from './shared/i18n.js';
+export const SEITEN = new Set(['gaudi', 'spielen', 'parkett', 'duelle', 'duell', 'blatt', 'bestenliste', 'aura', 'vorteile', 'markt-zahlen', 'zeitung']);
+const linie = (l) => { const a = Math.min(...l), b = Math.max(...l), k = b - a || 1; return h`<svg viewBox="0 0 120 44" preserveAspectRatio="none" aria-hidden="true"><path d="${l.map((v, i) => `${i ? 'L' : 'M'}${((i / (l.length - 1)) * 120).toFixed(1)} ${(41 - ((v - a) / k) * 38).toFixed(1)}`).join('')}"/></svg>`; };
+const KURS = [40, 46, 38, 30, 34, 26, 20, 31, 39, 52, 47, 60, 71, 64, 58, 69, 80, 74];
+export function bauen(X) {
+  const { V, page, foto, me, after, mem, neueKarten, wahlTeil, RACE, seeLeben, gast, verlauf, verlaufLos, parkett, parkettLos, zeigeKarte, nm } = X;
+  const zahl = (ziel, t, wert, unter, bildt) => h`<a class="gm-z" href="#${ziel}"><span><b>${t}</b><small>${unter}</small></span>${bildt}<strong>${wert}</strong></a>`;
+  const spiel = (ziel, t, u, bildt, cls = '') => h`<a class="gm-s ${cls}" href="#${ziel}"><span class="gm-b">${bildt}</span><b>${t}</b><small>${u}</small></a>`;
+  V.gaudi = async () => {
+    if (!me()) { const p = await get('/prices'); return after(h`<div class="wrap stapel gm"><header class="titel zeile zw"><h1>Gaudi Maxxing</h1></header><p class="gm-e">Spielen, schätzen, sammeln und alle Zahlen rund um Uhren. Mitglieder sammeln dabei Aura für ihre Gaudi Card.</p>${parkett()}${verlauf()}${gast.raenge(p)}</div>`, () => { parkettLos(); verlaufLos(); gast.beleben(); }); }
+    const still = (x) => x.catch(() => null), [d, s, k, f, z, m, b] = await Promise.all([get('/today'), still(get('/start')), still(get('/aura/karte')), still(get('/funde')), still(get('/zeitung')), still(get('/markt-zahlen')), still(get('/board'))]);
+    const neu = mem.get('gaudi-neu'), r = rank(d.total), n = d.race.filter(Boolean).length, sub = UHRPREISE[0], faktor = sub.neu.at(-1)[1] / sub.neu[0][1], gold = z?.metalle?.find((x) => x.sym === 'XAU'), top = z?.hammer?.length && [...z.hammer].sort((x, y) => Date.parse(y.tag) - Date.parse(x.tag))[0], news = z?.news?.filter((x) => x.lang === loc().slice(0, 2))[0] || z?.news?.[0], karten = hand(d.cards).reduce((a, x) => a + x.have, 0);
+    const q = s?.wahl, paar = q && [q.a, q.b];
+    return after(h`<div class="wrap stapel gm"><header class="titel zeile zw"><h1>Gaudi Maxxing</h1></header>
+      <section class="gm-k"><button data-act="karte-auf" aria-label="Deine Gaudi Card öffnen">${vorn({ ...(k || {}), total: d.total, name: me().name, nr: k?.nr ?? me().id, since: k?.since || Date.now() }, k?.wallet?.balance)}</button><div><p class="gm-r"><b>${r.name}</b><span>${r.next ? `Noch ${nr(r.missing)} Aura bis ${r.next}` : 'Höchster Rang'}</span></p><i class="gm-p" style="--w:${r.pct}%"></i><div class="zeile"><button class="knopf voll" data-act="karte-auf">Karte öffnen</button><a class="knopf" href="#aura">Aura einlösen</a></div></div></section>
+      <section class="stapel dicht"><div class="zeile zw"><h2>Heute</h2>${d.streak > 1 && h`<span class="mute">${`${d.streak} Tage in Folge`}</span>`}</div><a class="gm-t" href="#spielen"><span class="seeh fahrt see-spiel">${raw(see(d.race, RACE))}</span><span class="gm-tu"><span><b>Tagesregatta</b><small>${n === 3 ? 'Geschafft. Morgen geht es weiter.' : n ? `${n} von 3 geschafft` : 'Drei kurze Aufgaben, zwei Minuten'}</small></span><span class="knopf ${n < 3 && 'voll'}">${n === 3 ? 'Ansehen' : n ? 'Weiter' : 'Starten'}</span></span></a></section>
+      ${wahlTeil(q)}
+      <section class="stapel dicht"><h2>Spielen</h2><div class="gm-g">${spiel('duelle', 'Preisduell', 'Fordere einen Freund heraus', h`<span class="gm-2">${(paar?.length === 2 ? paar : [{ image: 'zeichnung:1f3f6d,1f3f6d,b9bdc3,taucher' }, { image: 'zeichnung:f1f0ea,d4d7db,1f3556,chrono' }]).map((x) => foto(x.image))}</span>`)}${spiel('parkett', 'Parkett', 'Drei Uhren, zwölf Sekunden', linie(KURS), 'dunkel')}${spiel('blatt', 'Kartenblatt', `${karten} von 16 Karten`, h`<span class="gm-f">${['A', 'K', 'D', 'B'].map((c, i) => h`<i class="${i % 2 && 'rot'}" style="--i:${i}" data-u>${c}</i>`)}</span>`, 'wein')}${spiel('bestenliste', 'Rangliste', b?.me ? `Du bist auf Platz ${b.me.place}` : 'Mitglieder und Clubs', h`<span class="gm-o">${[2, 1, 3].map((p) => h`<i class="p${p}" data-u>${p}</i>`)}</span>`, 'hell')}</div></section>
+      <section class="stapel dicht"><h2>Zahlen und Grafiken</h2><div class="gm-l">${zahl('zeitung-preise', 'Uhrenpreise seit 1968', h`<span data-u>${`${Math.round(faktor)}×`}</span>`, `${sub.name}, Neupreis`, linie(sub.neu.map((x) => x[1])))}${gold && zahl('zeitung-metalle', 'Gold und Edelmetalle', h`<span data-u>${`${gold.gramm.toLocaleString(loc(), { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`}</span>`, 'Gold je Gramm', gold.linie?.length > 2 ? linie(gold.linie) : '')}${m && zahl('markt-zahlen', 'Markt in Zahlen', nr(m.n), m.mitte ? `Uhren im Angebot, Mitte ${eur(m.mitte)}` : 'Uhren im Angebot')}${top && zahl('zeitung-auktionen', 'Auktionen', h`<span data-u>${top.preis >= 1e6 ? `${(top.preis / 1e6).toLocaleString(loc(), { maximumFractionDigits: 1 })} ${loc().startsWith('de') ? 'Mio.' : 'm'} ${top.geld}` : `${nr(top.preis)} ${top.geld}`}</span>`, h`<span data-u>${top.uhr}</span>`)}${zahl('aura-statistik', 'Deine Statistik', nr(d.total), 'Aura gesammelt')}</div></section>
+      <section class="stapel dicht"><h2>Lesen und entdecken</h2>${news && h`<a class="gm-n" href="#zeitung"><b class="schrift" data-u>Grey Paper</b><span data-u lang="${news.lang}">${news.titel}</span><small>${`${z.news.length} Meldungen aus der Uhrenwelt`}</small></a>`}<div class="gm-l">${zahl('blatt', 'Fundstücke', h`<span data-u>${`${f?.list.length || 0}/${Object.keys(FUNDE).length}`}</span>`, 'In der App versteckt')}<button class="gm-z" data-act="blick"><span><b>Film: Abend im Segelclub</b><small>Am Steg, am Kamin, mit Ton</small></span>${raw(icon('film'))}</button></div></section></div>`,
+      () => { seeLeben(); neueKarten(d.cards); if (neu) { mem.set('gaudi-neu'); X.chrome(); if (neu === 'rang') zeigeKarte(me()); } });
+  };
+  V.parkett = () => after(page('Parkett', parkett(!!me())), parkettLos);
+}

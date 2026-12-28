@@ -4,6 +4,7 @@ import { h, raw, html, $, eur } from './core.js';
 import { parseOffers, normRef } from './shared/parser.js';
 import { tr } from './shared/i18n.js';
 import { bild } from './karte.js';
+import { gang } from './handel.js';
 import { icon } from './icons.js';
 import { parkett, parkettLos } from './parkett.js';
 import { bleibt } from './shared/passt.js';
@@ -37,14 +38,14 @@ const UHREN = [
   ['Tudor', 'Black Bay 58', '79030N', 2690, 'Leipzig', '24211f-24211f-b9bdc3-taucher'], ['Breitling', 'Navitimer', 'AB0138211B1P1', 6350, 'Salzburg', '1c1e22-c4c8cd-3a2619-chrono'],
 ];
 const FOTO = new Map(UHREN.map((u) => [normRef(u[2]), u[5]]));
-const tafel = (u) => h`<li><div><img src="${bild(u[5])}" alt="" width="800" height="1000" loading="lazy"></div><b data-u>${u[0]}</b><span data-u>${u[1]}</span><p><strong data-u>${eur(u[3])}</strong><span>${u[4]}</span></p></li>`;
+const tafel = (u) => h`<li><div class="mit-gang"><img src="${bild(u[5])}" alt="" width="800" height="1000" loading="lazy">${gang(u[5])}</div><b data-u>${u[0]}</b><span data-u>${u[1]}</span><p><strong data-u>${eur(u[3])}</strong><span>${u[4]}</span></p></li>`;
 const band = () => h`<div class="laufband" role="img" aria-label="Beispielangebote auf dem Marktplatz"><ul>${UHREN.map(tafel)}</ul><ul aria-hidden="true">${UHREN.map(tafel)}</ul></div>`;
 
 const BEWEGT = [1.2, -0.6, 2.4, 0.3, -1.1, 0.8, 1.9, -0.4, 0, 1.4, -2.2, 0.7];
 // Kursband wie an der Börse: [Referenz, Preis, Veränderung in % oder Text]
 export const ticker = (l, name) => { const t = (x) => h`<li><b data-u>${x[0]}</b><span data-u>${eur(x[1])}</span>${typeof x[2] === 'number' ? h`<em class="${x[2] > 0 ? 'auf' : x[2] < 0 ? 'ab' : ''}" data-u>${raw(x[2] ? `<svg viewBox="0 0 10 10" aria-hidden="true"><path d="${x[2] > 0 ? 'M5 1l4.500 8h-9z' : 'M5 9L.500 1h9z'}"/></svg>`.replaceAll('.500', '.5') : '')}${(x[2] > 0 ? '+' : x[2] < 0 ? '−' : '') + String(Math.abs(x[2])).replace('.', ',')} %</em>` : h`<em>${x[2]}</em>`}</li>`; return h`<div class="kband laufband" role="img" aria-label="${name}"><ul>${l.map(t)}</ul><ul aria-hidden="true">${l.map(t)}</ul></div>`; };
 
-export const kopf = (cfg, suche, echt, p) => h`<section class="mh"><div class="wrap mh-k"><h1>Marktplatz für Uhrenhändler</h1><div><p>${p.free ? 'Verkaufe an geprüfte Händler und Sammler. Zurzeit ohne jede Gebühr.' : `Verkaufe an geprüfte Händler und Sammler. Ab ${pz(p.pct_trade)} pro Verkauf oder für ${eur(p.flat)} im Monat ohne Provision.`}</p>${suche}<div class="zeile"><a class="knopf voll" href="#registrieren">${cfg.openSignup ? 'Konto anlegen' : 'Mit Einladung beitreten'}</a><a class="knopf" href="#login">Anmelden</a></div></div></div>${echt ? h`<div id="mt-gast"></div>` : h`${band()}<div id="mt-gast"></div><div class="wrap mh-f"><span>Die Angebote sind Beispiele. Die echten siehst du nach dem Anmelden.</span>${halt()}</div>`}</section>`;
+export const kopf = (cfg, suche, echt, p) => h`<section class="mh"><div class="wrap mh-k"><h1>Uhren von Leuten, die man kennt</h1><div><p>${p.free ? 'Der Marktplatz für Händler und Sammler, die sich vertrauen. Zurzeit ohne jede Gebühr.' : `Der Marktplatz für Händler und Sammler, die sich vertrauen. Ab ${pz(p.pct_trade)} pro Verkauf oder für ${eur(p.flat)} im Monat ohne Provision.`}</p>${suche}<div class="zeile"><a class="knopf voll" href="#registrieren">${cfg.openSignup ? 'Konto anlegen' : 'Mit Einladung beitreten'}</a><a class="knopf" href="#login">Anmelden</a></div></div></div>${echt ? '' : h`${band()}<div class="wrap mh-f"><span>Die Angebote sind Beispiele. Die echten siehst du nach dem Anmelden.</span>${halt()}</div>`}</section>`;
 
 /* ---------- Nachricht wird Angebot ---------- */
 const TEXTE = ['WTB Batman ab 2021 full set bis 13.500€, Kunde wartet', 'WTB 5167A 2019-2022 mint, max 45k\nWTB Hulk full set bis 14,2k', 'Rolex 126610LN 2023 full set neuwertig 11.900€\nTudor 79030B 2021 mit Box 2.450,-', 'WTS Cartier WSSA0018 2022 Box und Papiere 6.200€\nPatek 5167A-001 2020 full set 46,5k'];

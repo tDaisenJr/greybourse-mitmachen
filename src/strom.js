@@ -1,8 +1,8 @@
 // Der Feed: Uhren, Preissenkungen, Beiträge, Fragen und Treffen in einer Reihe, das Neueste zuerst.
-import { fail, str, r, A, DAY, USER, pub, slim, image, notify } from './base.js';
+import { fail, str, r, A, DAY, USER, pub, slim, image, istPrivat } from './base.js';
 import { cards } from './api.js';
 const MEINE = "SELECT group_id FROM members WHERE user_id=? AND status='active'";
-export const beitragVoll = (c, p) => ({ ...slim(p), author: pub(p), likes: c.db.get('SELECT COUNT(*) n FROM likes WHERE post_id=?', p.id).n, liked: !!c.db.get('SELECT 1 FROM likes WHERE post_id=? AND user_id=?', p.id, c.user.id), nk: c.db.get('SELECT COUNT(*) n FROM comments WHERE post_id=?', p.id).n,
+export const beitragVoll = (c, p) => ({ ...slim(p), images: [p.image, ...String(p.mehr || '').split('|')].filter(Boolean), author: pub(p), likes: c.db.get('SELECT COUNT(*) n FROM likes WHERE post_id=?', p.id).n, liked: !!c.db.get('SELECT 1 FROM likes WHERE post_id=? AND user_id=?', p.id, c.user.id), nk: c.db.get('SELECT COUNT(*) n FROM comments WHERE post_id=?', p.id).n,
   gruppe: p.group_id ? c.db.get('SELECT id,name,color,emblem FROM groups WHERE id=?', p.group_id) : null, comments: c.db.all(`SELECT k.id,k.text,k.created,k.user_id, ${USER} FROM comments k JOIN users u ON u.id=k.user_id WHERE k.post_id=? ORDER BY k.id DESC LIMIT ?`, p.id, c.q?.alle ? 200 : 2).reverse().map((k) => ({ ...slim(k), author: pub(k) })) });
 r('GET', '/strom', A, (c) => {
   const vor = Number(c.q.vor) || c.now + 1, n = 12, art = c.q.art || '', me = c.user.id, L = [], U = `${USER}`; const folg = art === 'folge' ? 'AND u.id IN(SELECT target_id FROM follows WHERE user_id=?)' : '', f = art === 'folge' ? [me] : [];
@@ -21,6 +21,12 @@ r('GET', '/strom', A, (c) => {
 });
 // Beitrag für alle Mitglieder, ohne Club
 r('POST', '/posts', A, (c) => {
-  const text = str(c.b.text, 5000, 'Text'), img = image(c, c.b.image); if (!text && !img) fail(400, 'Schreib zuerst etwas.'); if (c.db.get('SELECT COUNT(*) n FROM posts WHERE user_id=? AND group_id IS NULL AND created>?', c.user.id, c.now - DAY).n >= 20) fail(429, 'Für heute sind das genug Beiträge. Morgen geht es weiter.');
-  return c.db.run('INSERT INTO posts(group_id,user_id,text,image,created) VALUES(NULL,?,?,?,?)', c.user.id, text, img, c.now);
+  const text = str(c.b.text, 5000, 'Text'), uhr = str(c.b.uhr, 80, 'Uhr'), bilder = [].concat(c.b.images || c.b.image || []).slice(0, 5).map((x) => image(c, x)).filter(Boolean), img = bilder[0] || ''; if (!text && !img) fail(400, 'Schreib zuerst etwas.'); if (c.db.get('SELECT COUNT(*) n FROM posts WHERE user_id=? AND group_id IS NULL AND created>?', c.user.id, c.now - DAY).n >= 20) fail(429, 'Für heute sind das genug Beiträge. Morgen geht es weiter.');
+  return c.db.run('INSERT INTO posts(group_id,user_id,text,image,mehr,uhr,created) VALUES(NULL,?,?,?,?,?,?)', c.user.id, text, img, bilder.slice(1).join('|'), uhr, c.now);
+});
+// Das Fotoraster im Profil: eigene Uhren zum Zeigen, nicht zum Verkauf
+r('GET', '/users/:id/posts', { market: 1 }, (c) => {
+  const id = Number(c.p.id), u = c.db.get('SELECT id,privat,admin FROM users WHERE id=? AND deleted=0 AND suspended=0', id); if (!u || (istPrivat(u) && c.user?.id !== id)) return { total: 0, list: [] };
+  const w = "user_id=? AND group_id IS NULL AND image<>'' AND text<>'[gelöscht]'";
+  return { total: c.db.get(`SELECT COUNT(*) n FROM posts WHERE ${w}`, id).n, list: c.db.all(`SELECT id,image,uhr,mehr<>'' viele,created,(SELECT COUNT(*) FROM likes WHERE post_id=p.id) likes,(SELECT COUNT(*) FROM comments WHERE post_id=p.id) nk FROM posts p WHERE ${w} AND created<? ORDER BY created DESC, id DESC LIMIT 30`, id, Number(c.q.vor) || c.now + 1) };
 });

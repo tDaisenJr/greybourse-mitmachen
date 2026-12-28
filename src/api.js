@@ -144,12 +144,13 @@ r('POST', '/reset', {}, async (c) => {
 r('PUT', '/me', A, (c) => {
   const b = c.b;
   const company = c.user.dealer === 'verified' ? c.user.company : str(b.company ?? c.user.company, 80, 'Firma');
-  c.db.run('UPDATE users SET name=?,company=?,city=?,country=?,board=?,bio=? WHERE id=?', str(b.name, 60, 'Name', 1), company, str(b.city, 60, 'Ort'), str(b.country, 40, 'Land'), flag(b.board), str(b.bio, 1000, 'Über mich'), c.user.id);
+  c.db.run('UPDATE users SET name=?,company=?,city=?,country=?,board=?,bio=? WHERE id=?', str(b.name, 60, 'Name', 1), company, str(b.city, 60, 'Ort'), str(b.country, 40, 'Land'), flag(b.board), str(b.bio, 200, 'Bio'), c.user.id);
   if (b.privat_da) c.db.run('UPDATE users SET privat=? WHERE id=?', flag(b.privat), c.user.id);
   if (b.photo !== undefined) c.db.run('UPDATE users SET photo=? WHERE id=?', image(c, b.photo), c.user.id);
   if (b.fokus !== undefined) c.db.run('UPDATE users SET fokus=? WHERE id=?', [...new Set([].concat(b.fokus || []))].filter((x) => BRANDS.includes(x)).slice(0, 5).join('|'), c.user.id);
   if (b.city && b.bio) give(c, c.user.id, 'profile');
 });
+r('PUT', '/me/foto', A, (c) => { c.db.run('UPDATE users SET photo=? WHERE id=?', image(c, c.b.photo), c.user.id); });
 r('PUT', '/me/lang', A, (c) => { c.db.run('UPDATE users SET lang=? WHERE id=?', one(c.b.lang, ['de', 'en'], 'Sprache'), c.user.id); });
 r('PUT', '/me/password', A, async (c) => {
   if (!(await c.env.verify(String(c.b.old || ''), c.user.pass))) fail(400, 'Das aktuelle Passwort stimmt nicht.');
@@ -242,8 +243,18 @@ function market(c, l) {
   const m = p.length % 2 ? p[(p.length - 1) / 2] : Math.round((p[p.length / 2 - 1] + p[p.length / 2]) / 2);
   return { median: m, low: p[0], high: p.at(-1), n: p.length };
 }
+// Für Karten und Listen: Preisverlauf, Lage im Vergleich, weitere Bilder und woher man den Verkäufer kennt
+export function anreichern(c, list) {
+  const ich = c.user?.id, kennt = new Map();
+  const bezug = (u) => { if (!ich || u.id === ich) return null; if (kennt.has(u.id)) return kennt.get(u.id);
+    const n = c.db.get("SELECT COUNT(*) n FROM orders WHERE status='received' AND ((buyer_id=?1 AND seller_id=?2) OR (buyer_id=?2 AND seller_id=?1))", ich, u.id).n;
+    const g = !n && !u.privat && c.db.get("SELECT g.name FROM members a JOIN members b ON b.group_id=a.group_id AND b.user_id=?2 AND b.status='active' JOIN groups g ON g.id=a.group_id WHERE a.user_id=?1 AND a.status='active' ORDER BY g.id LIMIT 1", ich, u.id);
+    const x = n ? { k: 'handel', n } : g ? { k: 'club', name: g.name } : c.db.get('SELECT 1 FROM follows WHERE user_id=? AND target_id=?', ich, u.id) ? { k: 'folge' } : null; kennt.set(u.id, x); return x; };
+  return list.map((l) => { const p = c.db.all('SELECT price,created FROM prices WHERE listing_id=? ORDER BY id DESC LIMIT 8', l.id).reverse(), b = c.db.all('SELECT url FROM images WHERE listing_id=? ORDER BY pos LIMIT 3', l.id).map((x) => x.url);
+    return { ...l, verlauf: p.length > 1 ? p.map((x) => [x.created, x.price]) : null, bilder: b.length > 1 ? b : null, lage: l.ref ? market(c, { ...l, nref: normRef(l.ref) }) : null, bezug: bezug(l.seller) }; });
+}
 // Eingelöste Plätze im Schaufenster, als solche gekennzeichnet, in wechselnder Reihenfolge
-r('GET', '/schaufenster', { market: 1 }, (c) => ({ list: cards(c, c.db.all(`SELECT l.*, ${USER} FROM listings l JOIN users u ON u.id=l.seller_id WHERE l.spot>? AND l.status='active' AND l.group_id IS NULL AND u.suspended=0 ORDER BY RANDOM() LIMIT 4`, c.now)) }));
+r('GET', '/schaufenster', { market: 1 }, (c) => ({ list: anreichern(c, cards(c, c.db.all(`SELECT l.*, ${USER} FROM listings l JOIN users u ON u.id=l.seller_id WHERE l.spot>? AND l.status='active' AND l.group_id IS NULL AND u.suspended=0 ORDER BY RANDOM() LIMIT 4`, c.now))) }));
 r('GET', '/listings', { market: 1 }, (c) => {
   if (c.q.group) { if (!c.user) fail(401, 'Bitte melde dich an.'); needMember(c, Number(c.q.group)); }
   const w = where(c, c.q), page = Math.max(1, Number(c.q.page) || 1), per = 24;
@@ -253,14 +264,14 @@ r('GET', '/listings', { market: 1 }, (c) => {
   const total = c.db.get(`SELECT COUNT(*) n ${from}`, ...w.args).n;
   const ids = c.db.all(`SELECT l.id ${from} ORDER BY ${sort}, l.id DESC LIMIT ${per} OFFSET ?`, ...w.args, (page - 1) * per).map((x) => x.id), rows = ids.length ? c.db.all(`SELECT l.*, ${USER} FROM listings l JOIN users u ON u.id=l.seller_id WHERE l.id IN(${ids})`) : [];
   const o = c.q.q ? deuten(c.q.q) : null;
-  return { ...(o && { sinn: { statt: o.sinn, pmin: o.pmin, pmax: o.pmax, ymin: o.ymin, ymax: o.ymax, set: o.set } }), total, pages: Math.ceil(total / per), page, list: cards(c, ids.map((id) => rows.find((x) => x.id === id))) };
+  return { ...(o && { sinn: { statt: o.sinn, pmin: o.pmin, pmax: o.pmax, ymin: o.ymin, ymax: o.ymax, set: o.set } }), total, pages: Math.ceil(total / per), page, list: anreichern(c, cards(c, ids.map((id) => rows.find((x) => x.id === id)))) };
 });
 // Vorschläge beim Tippen: Modelle, die es gerade gibt, mit Anzahl und günstigstem Preis
 r('GET', '/vorschlag', { market: 1 }, (c) => {
   const q = str(c.q.q, 100, 'Suche'); if (q.length < 2) return { list: [] }; const o = deuten(q), w = where(c, { q, cat: c.q.cat }), ref = o.worte.some((x) => /\d{3}/.test(x.text[0]) && !x.jahr) ? ',l.ref' : '';
   return { zusatz: o.zusatz.join(' '), list: c.db.all(`SELECT l.brand,l.model${ref},COUNT(*) n,MIN(l.price) ab FROM listings l JOIN users u ON u.id=l.seller_id WHERE l.status IN('active','reserved') AND u.suspended=0 AND ${w.sql} GROUP BY l.brand,l.model${ref} ORDER BY n DESC,ab LIMIT 6`, ...w.args) };
 });
-r('GET', '/facets', { market: 1 }, (c) => ({ brands: c.db.all("SELECT brand, COUNT(*) n FROM listings WHERE status IN('active','reserved') AND group_id IS NULL AND cat=? GROUP BY brand ORDER BY n DESC, brand", c.q.cat === 'band' ? 'band' : 'uhr') }));
+r('GET', '/facets', { market: 1 }, (c) => ({ brands: c.db.all("SELECT brand, COUNT(*) n, MIN(price) ab FROM listings WHERE status IN('active','reserved') AND group_id IS NULL AND cat=? GROUP BY brand ORDER BY n DESC, brand", c.q.cat === 'band' ? 'band' : 'uhr') }));
 const visible = (c, id) => {
   const l = c.db.get(`SELECT l.*, ${USER} FROM listings l JOIN users u ON u.id=l.seller_id WHERE l.id=?`, id);
   if (!l || (['withdrawn', 'draft'].includes(l.status) && l.seller_id !== c.user?.id && !c.user?.admin) || (l.group_id && !c.user?.admin && !isMember(c, l.group_id))) fail(404, 'Dieses Inserat gibt es nicht mehr.');
@@ -587,8 +598,12 @@ r('POST', '/posts/:id/like', A, (c) => {
 });
 r('POST', '/posts/:id/comments', A, (c) => {
   const p = post(c); darf(c, p);
-  c.db.run('INSERT INTO comments(post_id,user_id,text,created) VALUES(?,?,?,?)', p.id, c.user.id, str(c.b.text, 2000, 'Kommentar', 1), c.now);
-  notify(c, p.user_id, `${c.user.name} hat deinen Beitrag kommentiert`, 'beitrag-' + p.id);
+  const { id } = c.db.run('INSERT INTO comments(post_id,user_id,text,created) VALUES(?,?,?,?)', p.id, c.user.id, str(c.b.text, 2000, 'Kommentar', 1), c.now);
+  notify(c, p.user_id, `${c.user.name} hat deinen Beitrag kommentiert`, 'beitrag-' + p.id); return { id };
+});
+r('DELETE', '/comments/:id', A, (c) => {
+  const k = c.db.get('SELECT k.id,k.user_id,p.user_id von,p.group_id FROM comments k JOIN posts p ON p.id=k.post_id WHERE k.id=?', c.p.id) || fail(404, 'Diesen Kommentar gibt es nicht mehr.');
+  if (![k.user_id, k.von].includes(c.user.id) && !c.user.admin && (k.group_id == null || !isMod(needMember(c, k.group_id)))) fail(403, 'Das ist nicht dein Kommentar.'); c.db.run('DELETE FROM comments WHERE id=?', k.id);
 });
 r('POST', '/posts/:id/pin', A, (c) => { const p = post(c); if (p.group_id == null || !isMod(needMember(c, p.group_id))) fail(403, 'Nur für Moderatoren.'); c.db.run('UPDATE posts SET pinned=1-pinned WHERE id=?', p.id); });
 r('DELETE', '/posts/:id', A, (c) => {

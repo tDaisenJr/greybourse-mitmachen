@@ -1,10 +1,14 @@
-![Greybourse, der Markt für Uhren](bilder/titel.jpg)
+![Greybourse: Uhren von Leuten, die man kennt](bilder/titel.jpg)
 
-# Greybourse zum Mitentwickeln
+# Greybourse
 
 [![Tests](https://github.com/tDaisenJr/greybourse-mitmachen/actions/workflows/tests.yml/badge.svg)](https://github.com/tDaisenJr/greybourse-mitmachen/actions/workflows/tests.yml)
 
-Ein Marktplatz für gebrauchte Uhren mit Händlerbörse, privaten Clubs und einer 3D-Szene am See. Gebaut ohne Framework, mit einer einzigen Abhängigkeit. Und du kannst mitbauen.
+Uhrenmärkte gibt es genug. Was mir gefehlt hat: Uhren von Leuten zu kaufen, die ich kenne und denen ich vertraue.
+
+Darum baue ich Greybourse. Du siehst bei jeder Uhr sofort, ob ihr im selben Club seid, ob du dem Verkäufer folgst oder ob ihr schon einmal gehandelt habt. Diese Uhren stehen ganz oben, der Rest kommt danach.
+
+Ich baue das nicht für die Schublade und möchte es nicht allein bauen. Schau rein, klick dich durch, und wenn dir etwas fehlt, bau es mit.
 
 [![Im Browser starten](https://github.com/codespaces/badge.svg)](https://codespaces.new/tDaisenJr/greybourse-mitmachen?quickstart=1)
 
@@ -21,40 +25,39 @@ In der Demo zeigt die Taste **C**, welcher Code gerade läuft: jede Funktion, je
 
 Nebenbei sind zehn Fundstücke versteckt. Eins davon braucht drei schnelle Klicks auf das Logo.
 
-## Das kann Greybourse
+## Was drinsteckt
 
-![Rundgang durch die App: Markt, Lager, Preisverlauf, Tagesregatta und Gaudi Card](bilder/rundgang.gif)
+![Rundgang durch die App: Start, Markt als Liste, Profil, Lager und Gaudi Maxxing](bilder/rundgang.gif)
 
-### Für Händler
+### Erst der Mensch, dann die Uhr
 
-- **Händlerbörse:** Angebote und Gesuche unter geprüften Händlern, mit Ablaufzeit statt endloser WhatsApp-Gruppen
-- **Lager:** Einkauf, Verkauf und Marge nach Steuer auf einen Blick
-- **Bild für Instagram:** Aus jedem eigenen Inserat wird ein fertiges Bild für Beitrag oder Story
-- **Import:** Liste aus Excel oder WhatsApp einfügen, die App erkennt Uhr, Referenz und Preis
+Eine gute Uhr vom falschen Verkäufer ist kein gutes Geschäft. Deshalb steht an jeder Uhr, woher ihr euch kennt. Jeder hat ein Profil mit Fotos seiner Uhren, einem Spruch und der Zahl seiner Verkäufe. Andere können kommentieren. Bewerten darf nur, wer wirklich miteinander gehandelt hat, und beide Seiten tun es verdeckt.
 
-![Händlerbörse, Lager mit Marge und Import am Handy](bilder/haendler.jpg)
+![Uhren von Bekannten, ein Profil mit Fotos und Bewertungen](bilder/vertrauen.jpg)
 
-### Clubs und Chats
+### Clubs, wie man sie aus dem Verein kennt
 
-- **Clubs auf Einladung:** für andere unsichtbar, mit eigenem Titelbild und kurzem Film beim Eintreten
-- **Gruppenchat:** mit Umfragen, Treffen, Preisraten und Poker
+Man kommt nur mit Einladung rein, und für andere ist der Club unsichtbar. Drinnen wird geschrieben, getippt, was eine Uhr wert ist, und das nächste Treffen geplant. Manche Uhren sehen nur Mitglieder.
 
 ![Clubs auf Einladung und Gruppenchat vor dem Bootshaus aus dem Clubfilm](bilder/clubs.jpg)
 
-### Spielen und sammeln
+### Für Händler, die keine Lust mehr auf 14 WhatsApp-Gruppen haben
 
-- **Aura und Gaudi Card:** Wer hilft, handelt und mitmacht, sammelt Aura und steigt im Rang. Die Karte zeigt auf der Rückseite den Umsatz.
-- **Tagesregatta, Preisduelle und Kartenblatt:** jeden Tag ein paar Minuten
+Angebote und Gesuche laufen in der Händlerbörse und verschwinden, wenn sie abgelaufen sind. Das Lager zeigt, was nach Steuer übrig bleibt. Deine Liste aus Excel oder WhatsApp fügst du einfach ein, die App erkennt Uhr, Referenz und Preis.
 
-![Gaudi Card, Tagesregatta und Kartenblatt](bilder/spielen.jpg)
+![Händlerbörse, Lager mit Marge und der Markt als Liste](bilder/haendler.jpg)
 
 ### Wissen, was eine Uhr wert ist
 
-- **Uhrenpreise seit 1968:** neun bekannte Modelle, neu, gebraucht und im Vergleich zur Inflation
-- **Vintage:** alles ab 25 Jahren, mit Daten zu den Referenzen
-- **Bewertungen:** nur nach einem abgeschlossenen Handel, beide Seiten bewerten verdeckt
+Preisverlauf und Vergleich stehen direkt am Inserat. Dazu gibt es die Preise von neun bekannten Modellen seit 1968 und eine Ecke für alles, was älter als 25 Jahre ist.
 
-![Preisverlauf, Vintage-Uhren und Bewertungen](bilder/wissen.jpg)
+![Preisverlauf, Vintage-Uhren und ein Beitrag mit Foto](bilder/wissen.jpg)
+
+### Und Gaudi muss auch sein
+
+Tagesregatta, Preisduelle, Kartenblatt und die Gaudi Card haben einen eigenen Platz: **Gaudi Maxxing**. Wer nur handeln will, wird davon nicht gestört.
+
+![Gaudi Maxxing, Tagesregatta und Kartenblatt](bilder/spielen.jpg)
 
 Dazu kommen eine tägliche Uhrenzeitung, Edelmetallkurse, Suchalarme, Deutsch und Englisch, heller und dunkler Modus.
 
@@ -66,9 +69,9 @@ Personen, Angebote und Bewertungen auf den Bildern sind erfunden, die Uhrenbilde
 |---|---|
 | **1** Abhängigkeit | nur `web-push`, für Mitteilungen aufs Handy |
 | **0** Bauschritte | Datei speichern, Seite neu laden, fertig |
-| **156** Endpunkte | in reinem JavaScript, ohne Express |
+| **160** Endpunkte | in reinem JavaScript, ohne Express |
 | **51** Tabellen | in einer einzigen SQLite-Datei |
-| **73** Tests | in etwa fünf Sekunden durch |
+| **79** Tests | in etwa fünf Sekunden durch |
 
 ```mermaid
 %%{init: {'theme':'base','themeVariables':{'primaryColor':'#12382b','primaryTextColor':'#ffffff','primaryBorderColor':'#0f2e23','lineColor':'#7d8f84','clusterBkg':'#c3cbc0','clusterBorder':'#9dab9f','titleColor':'#0f2e23','edgeLabelBackground':'#12382b','actorBkg':'#12382b','actorTextColor':'#ffffff','actorBorder':'#0f2e23','actorLineColor':'#7d8f84','signalColor':'#7d8f84','signalTextColor':'#7d8f84','noteBkgColor':'#c3cbc0','noteTextColor':'#0f2e23','labelBoxBkgColor':'#c3cbc0','labelTextColor':'#0f2e23','loopTextColor':'#7d8f84'}}}%%
@@ -152,7 +155,15 @@ Heraus kommt unter anderem:
 { type: 'sell', brand: 'Rolex', model: 'Submariner Date', ref: '126610LN', year: 2023, price: 11900, box: 1, papers: 1 }
 ```
 
-Das Modell steht nicht in der Nachricht. Die App erkennt es an der Referenz. Ganz ohne KI, nur mit Regeln in `public/shared/parser.js`. Die Suche versteht genauso „rolxe sub bis 10k full set“, siehe `public/shared/suche.js`. Findest du eine Nachricht, an der die App scheitert? [Schick sie uns](https://github.com/tDaisenJr/greybourse-mitmachen/issues/new?title=Text%20nicht%20erkannt&body=Diese%20Nachricht%20wird%20falsch%20erkannt%3A).
+Das Modell steht nicht in der Nachricht. Die App erkennt es an der Referenz. Ganz ohne KI, nur mit Regeln in `public/shared/parser.js`. Die Suche versteht genauso „rolxe sub bis 10k full set“, siehe `public/shared/suche.js`. Findest du eine Nachricht, an der die App scheitert? [Schick sie mir](https://github.com/tDaisenJr/greybourse-mitmachen/issues/new?title=Text%20nicht%20erkannt&body=Diese%20Nachricht%20wird%20falsch%20erkannt%3A).
+
+</details>
+
+<details>
+<summary><b>Die Uhren auf den Bildern gehen richtig</b></summary>
+<br>
+
+Die Beispieluhren sind in Blender gerechnet, aber ohne Sekundenzeiger. Den legt die App als SVG darüber, mit derselben Perspektive wie die Kamera, und stellt ihn auf die echte Sekunde. Acht kleine Schritte pro Sekunde, wie bei einem Werk mit 28.800 Halbschwingungen. Siehe `public/handel.js` und `tools/fotos/gang.py`.
 
 </details>
 
@@ -193,13 +204,13 @@ sequenceDiagram
 - Grenzen für Anmeldeversuche und Anfragen
 - private Clubs geben Fremden nicht einmal preis, dass es sie gibt
 
-Lücke gefunden? Bitte nicht öffentlich schreiben, sondern to6i direkt.
+Lücke gefunden? Bitte nicht öffentlich schreiben, sondern mir direkt.
 
 </details>
 
 ## Such dir eine Aufgabe
 
-Alles echte Baustellen. Mit **Übernehmen** sagst du Bescheid, damit niemand doppelt baut.
+Das sind die Stellen, an denen ich gerade Hilfe brauchen kann. Such dir aus, worauf du Lust hast. Mit **Übernehmen** sagst du Bescheid, damit niemand doppelt baut.
 
 | Aufgabe | Größe | Wo | |
 |---|---|---|---|
@@ -218,8 +229,8 @@ Etwas anderes im Kopf? [Schlag es vor](https://github.com/tDaisenJr/greybourse-m
 2. Etwas ändern und neu laden.
 3. Pull Request öffnen und kurz sagen, was besser ist. Die Tests laufen dort von selbst.
 
-to6i schaut sich jeden Vorschlag an und entscheidet, was in die echte App kommt. Nichts geht von allein live.
+Ich schaue mir jeden Vorschlag selbst an und entscheide, was in die echte App kommt. Nichts geht von allein live. Und wenn du dir nicht sicher bist, frag einfach, bevor du lange baust.
 
 Befehle, Ordner und Hausregeln stehen in [CONTRIBUTING.md](CONTRIBUTING.md).
 
-Mitmachen darf jeder. Die Rechte am Code bleiben bei to6i, eine eigene Veröffentlichung bitte vorher absprechen. Für Three.js und die Schriften gelten deren Lizenzen, sie liegen jeweils daneben.
+Mitmachen darf jeder. Die Rechte am Code bleiben bei mir (to6i), eine eigene Veröffentlichung bitte vorher absprechen. Für Three.js und die Schriften gelten deren Lizenzen, sie liegen jeweils daneben.

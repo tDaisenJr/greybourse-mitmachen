@@ -9,7 +9,7 @@ export const auraRing = (n, big) => { const r = rank(n); return h`<span class="a
 
 const PARTS = ['<path d="M10 1c4 5 8 6 8 10 0 4-4 5-6 2l1 6H7l1-6c-2 3-6 2-6-2 0-4 4-5 8-10z" fill="currentColor" stroke="none"/>', '<path d="M11 2c5 4 6 8 7 11H11zM9 5L3 13h6zM2 15h16l-3 4H5z" fill="currentColor" stroke="none"/>', '<circle cx="10" cy="10" r="6" fill="none" stroke-width="3"/><path d="M10 0v5M10 15v5M0 10h5M15 10h5" stroke-width="3"/>', '<path d="M10 1l3 13-3 5-3-5z" fill="currentColor" stroke="none"/>', '<path d="M10 10m-1 0a1 1 0 1 1 2 1a3 3 0 1 1-5-3a6 6 0 1 1 4 9" fill="none" stroke-width="2"/>', '<rect x="8" y="2" width="4" height="16" rx="1" fill="currentColor" stroke="none"/>'];
 export function burst(n = 22) {
-  if (calm()) return; const box = document.createElement('div'); box.className = 'konfetti'; box.setAttribute('aria-hidden', 'true'); document.body.append(box);
+  if (calm() || !document.documentElement.hasAttribute('data-gaudi')) return; const box = document.createElement('div'); box.className = 'konfetti'; box.setAttribute('aria-hidden', 'true'); document.body.append(box);
   const C = ['#1d4d3c', '#9fd0b4', '#1b2a4c', '#b08d3e', '#f2ecdb'];
   for (let i = 0; i < n; i++) {
     const e = document.createElement('span'), a = Math.random() * Math.PI * 2, d = 120 + Math.random() * 260; e.style.color = C[i % C.length]; e.innerHTML = `<svg viewBox="0 0 20 20" stroke="currentColor">${PARTS[i % PARTS.length]}</svg>`; box.append(e);

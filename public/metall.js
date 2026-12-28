@@ -24,7 +24,7 @@ const schild = () => h`<b>${live() ? 'Live' : 'Stand'}</b><span data-u>${uhrzeit
 const ziel = () => $('#mt-gast') || $('#metall');
 const reihe = (l) => h`<div class="mt-k"><div class="mt-r"><ul>${l}</ul><ul aria-hidden="true" inert>${l}</ul></div></div>`;
 export function metallBand() {
-  const b = ziel(), top = $('#metall'); if (top) top.hidden = b !== top || (D && !D.list.length); if (!b || !D?.list.length || b.firstChild) return; b.className = b === top ? 'mt' : 'mt gast'; const l = teile().map(metall);
+  const b = ziel(), top = $('#metall'); const an = document.documentElement.hasAttribute('data-gaudi'); if (top) top.hidden = !an || b !== top || (D && !D.list.length); if (!an) return; if (!b || !D?.list.length || b.firstChild) return; b.className = b === top ? 'mt' : 'mt gast'; const l = teile().map(metall);
   b.innerHTML = html(h`<span class="mt-s ${live() && 'lebt'}">${schild()}</span>${reihe([l, l, l])}`); laufen($('.mt-k', b));
 }
 // Das Band läuft von selbst, wird unter dem Zeiger langsamer und lässt sich ziehen und anschubsen
