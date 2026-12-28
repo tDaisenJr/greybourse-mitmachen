@@ -70,25 +70,20 @@ Personen, Angebote und Bewertungen auf den Bildern sind erfunden, die Uhrenbilde
 | **69** Tests | in etwa fünf Sekunden durch |
 
 ```mermaid
-flowchart LR
+%%{init: {'theme':'base','themeVariables':{'primaryColor':'#12382b','primaryTextColor':'#ffffff','primaryBorderColor':'#0f2e23','lineColor':'#7d8f84','clusterBkg':'#c3cbc0','clusterBorder':'#9dab9f','titleColor':'#0f2e23','edgeLabelBackground':'#c3cbc0','actorBkg':'#12382b','actorTextColor':'#ffffff','actorBorder':'#0f2e23','actorLineColor':'#7d8f84','signalColor':'#7d8f84','signalTextColor':'#7d8f84','noteBkgColor':'#c3cbc0','noteTextColor':'#0f2e23','labelBoxBkgColor':'#c3cbc0','labelTextColor':'#0f2e23','loopTextColor':'#7d8f84'}}}%%
+flowchart TB
   subgraph B[Browser]
-    UI[Oberfläche<br>public/app.js]
-    SEE[3D-Szene<br>Three.js]
+    UI["Oberfläche<br>public/app.js"]
+    SEE["3D-Szene am See<br>Three.js"]
   end
-  subgraph G[Läuft auf beiden Seiten]
-    SH[Katalog, Preise, Aura,<br>Texterkennung, Sprachen<br>public/shared]
-  end
+  SH["Läuft auf beiden Seiten<br>Katalog, Preise, Aura, Sprachen<br>public/shared"]
   subgraph S[Server mit Node.js]
-    HTTP[Anfragen und Schutz<br>src/http.js]
-    API[Regeln<br>src/api.js]
-    DB[(SQLite)]
+    HTTP["Anfragen und Schutz<br>src/http.js"]
+    API["Regeln<br>src/api.js"]
+    DB[("SQLite")]
   end
-  AUS[Zeitung und<br>Edelmetallkurse]
   UI -->|JSON| HTTP --> API --> DB
-  UI -.-> SH
-  API -.-> SH
-  AUS --> DB
-  SEE --- UI
+  UI -.- SH -.- API
 ```
 
 Tipp zum Aufklappen auf das, was dich interessiert:
@@ -127,7 +122,7 @@ r('PUT', '/kontor/rate', D, (c) => {
 <summary><b>Oberfläche ohne React</b></summary>
 <br>
 
-Jede Seite ist eine Funktion, die HTML zurückgibt:
+Jede Seite ist eine Funktion, die HTML zurückgibt. Kopier das ans Ende von `public/app.js`:
 
 ```js
 V.hallo = async () => {
@@ -136,7 +131,7 @@ V.hallo = async () => {
 };
 ```
 
-Alles in `${}` wird automatisch entschärft, eingeschleuster Code landet also als harmloser Text auf der Seite. Danach ist die Seite unter `#hallo` erreichbar.
+Alles in `${}` wird automatisch entschärft, eingeschleuster Code landet also als harmloser Text auf der Seite. Neu laden, anmelden, und die Seite steht unter `#hallo`.
 
 </details>
 
@@ -165,6 +160,7 @@ Das Modell steht nicht in der Nachricht. Die App erkennt es an der Referenz. Gan
 <br>
 
 ```mermaid
+%%{init: {'theme':'base','themeVariables':{'primaryColor':'#12382b','primaryTextColor':'#ffffff','primaryBorderColor':'#0f2e23','lineColor':'#7d8f84','clusterBkg':'#c3cbc0','clusterBorder':'#9dab9f','titleColor':'#0f2e23','edgeLabelBackground':'#c3cbc0','actorBkg':'#12382b','actorTextColor':'#ffffff','actorBorder':'#0f2e23','actorLineColor':'#7d8f84','signalColor':'#7d8f84','signalTextColor':'#7d8f84','noteBkgColor':'#c3cbc0','noteTextColor':'#0f2e23','labelBoxBkgColor':'#c3cbc0','labelTextColor':'#0f2e23','loopTextColor':'#7d8f84'}}}%%
 sequenceDiagram
   actor K as Käufer
   participant G as Greybourse
