@@ -70,7 +70,7 @@ Personen, Angebote und Bewertungen auf den Bildern sind erfunden, die Uhrenbilde
 | **69** Tests | in etwa fünf Sekunden durch |
 
 ```mermaid
-%%{init: {'theme':'base','themeVariables':{'primaryColor':'#12382b','primaryTextColor':'#ffffff','primaryBorderColor':'#0f2e23','lineColor':'#7d8f84','clusterBkg':'#c3cbc0','clusterBorder':'#9dab9f','titleColor':'#0f2e23','edgeLabelBackground':'#c3cbc0','actorBkg':'#12382b','actorTextColor':'#ffffff','actorBorder':'#0f2e23','actorLineColor':'#7d8f84','signalColor':'#7d8f84','signalTextColor':'#7d8f84','noteBkgColor':'#c3cbc0','noteTextColor':'#0f2e23','labelBoxBkgColor':'#c3cbc0','labelTextColor':'#0f2e23','loopTextColor':'#7d8f84'}}}%%
+%%{init: {'theme':'base','themeVariables':{'primaryColor':'#12382b','primaryTextColor':'#ffffff','primaryBorderColor':'#0f2e23','lineColor':'#7d8f84','clusterBkg':'#c3cbc0','clusterBorder':'#9dab9f','titleColor':'#0f2e23','edgeLabelBackground':'#12382b','actorBkg':'#12382b','actorTextColor':'#ffffff','actorBorder':'#0f2e23','actorLineColor':'#7d8f84','signalColor':'#7d8f84','signalTextColor':'#7d8f84','noteBkgColor':'#c3cbc0','noteTextColor':'#0f2e23','labelBoxBkgColor':'#c3cbc0','labelTextColor':'#0f2e23','loopTextColor':'#7d8f84'}}}%%
 flowchart TB
   subgraph B[Browser]
     UI["Oberfläche<br>public/app.js"]
@@ -160,7 +160,7 @@ Das Modell steht nicht in der Nachricht. Die App erkennt es an der Referenz. Gan
 <br>
 
 ```mermaid
-%%{init: {'theme':'base','themeVariables':{'primaryColor':'#12382b','primaryTextColor':'#ffffff','primaryBorderColor':'#0f2e23','lineColor':'#7d8f84','clusterBkg':'#c3cbc0','clusterBorder':'#9dab9f','titleColor':'#0f2e23','edgeLabelBackground':'#c3cbc0','actorBkg':'#12382b','actorTextColor':'#ffffff','actorBorder':'#0f2e23','actorLineColor':'#7d8f84','signalColor':'#7d8f84','signalTextColor':'#7d8f84','noteBkgColor':'#c3cbc0','noteTextColor':'#0f2e23','labelBoxBkgColor':'#c3cbc0','labelTextColor':'#0f2e23','loopTextColor':'#7d8f84'}}}%%
+%%{init: {'theme':'base','themeVariables':{'primaryColor':'#12382b','primaryTextColor':'#ffffff','primaryBorderColor':'#0f2e23','lineColor':'#7d8f84','clusterBkg':'#c3cbc0','clusterBorder':'#9dab9f','titleColor':'#0f2e23','edgeLabelBackground':'#12382b','actorBkg':'#12382b','actorTextColor':'#ffffff','actorBorder':'#0f2e23','actorLineColor':'#7d8f84','signalColor':'#7d8f84','signalTextColor':'#7d8f84','noteBkgColor':'#c3cbc0','noteTextColor':'#0f2e23','labelBoxBkgColor':'#c3cbc0','labelTextColor':'#0f2e23','loopTextColor':'#7d8f84'}}}%%
 sequenceDiagram
   actor K as Käufer
   participant G as Greybourse
