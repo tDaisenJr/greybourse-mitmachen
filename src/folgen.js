@@ -1,5 +1,6 @@
 // Folgen: neue Uhren von Leuten, denen man folgt. Suchalarme: Bescheid, sobald die gesuchte Uhr auftaucht oder günstig genug wird.
 import { fail, flag, str, euro, r, A, DAY, USER, pub, notify, istPrivat } from './base.js';
+import { deuten } from '../public/shared/suche.js';
 import { cards, where, listingTitle } from './api.js';
 
 const folgt = (c, id) => !!(c.user && c.db.get('SELECT 1 FROM follows WHERE user_id=? AND target_id=?', c.user.id, id)), zahl = (c, id) => c.db.get('SELECT COUNT(*) n FROM follows f JOIN users u ON u.id=f.user_id WHERE f.target_id=? AND u.deleted=0', id).n;
@@ -36,7 +37,7 @@ const passt = (c, s, id) => { const w = where(c, JSON.parse(s.query)); return !!
 export function alarm(c, id, d, vorher) {
   const seen = new Set(); if (d.group_id) return seen;
   for (const s of c.db.all('SELECT * FROM searches WHERE user_id<>? AND paused=0', c.user.id)) {
-    if (seen.has(s.user_id)) continue; const max = Number(JSON.parse(s.query).pmax) || 0; if (vorher && !(max && vorher > max)) continue; if (!passt(c, s, id)) continue; seen.add(s.user_id);
+    if (seen.has(s.user_id)) continue; const f = JSON.parse(s.query), max = Number(f.pmax) || deuten(f.q).pmax || 0; if (vorher && !(max && vorher > max)) continue; if (!passt(c, s, id)) continue; seen.add(s.user_id);
     notify(c, s.user_id, vorher ? `Jetzt in deinem Budget, „${s.name}“: ${listingTitle(d)}, ${euro(d.price)}` : `Neu zu „${s.name}“: ${listingTitle(d)}, ${euro(d.price)}`, 'angebot-' + id, s.mail);
   }
   return seen;

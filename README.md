@@ -29,6 +29,7 @@ Nebenbei sind zehn Fundstücke versteckt. Eins davon braucht drei schnelle Klick
 
 - **Händlerbörse:** Angebote und Gesuche unter geprüften Händlern, mit Ablaufzeit statt endloser WhatsApp-Gruppen
 - **Lager:** Einkauf, Verkauf und Marge nach Steuer auf einen Blick
+- **Bild für Instagram:** Aus jedem eigenen Inserat wird ein fertiges Bild für Beitrag oder Story
 - **Import:** Liste aus Excel oder WhatsApp einfügen, die App erkennt Uhr, Referenz und Preis
 
 ![Händlerbörse, Lager mit Marge und Import am Handy](bilder/haendler.jpg)
@@ -65,9 +66,9 @@ Personen, Angebote und Bewertungen auf den Bildern sind erfunden, die Uhrenbilde
 |---|---|
 | **1** Abhängigkeit | nur `web-push`, für Mitteilungen aufs Handy |
 | **0** Bauschritte | Datei speichern, Seite neu laden, fertig |
-| **155** Endpunkte | in reinem JavaScript, ohne Express |
+| **156** Endpunkte | in reinem JavaScript, ohne Express |
 | **51** Tabellen | in einer einzigen SQLite-Datei |
-| **69** Tests | in etwa fünf Sekunden durch |
+| **73** Tests | in etwa fünf Sekunden durch |
 
 ```mermaid
 %%{init: {'theme':'base','themeVariables':{'primaryColor':'#12382b','primaryTextColor':'#ffffff','primaryBorderColor':'#0f2e23','lineColor':'#7d8f84','clusterBkg':'#c3cbc0','clusterBorder':'#9dab9f','titleColor':'#0f2e23','edgeLabelBackground':'#12382b','actorBkg':'#12382b','actorTextColor':'#ffffff','actorBorder':'#0f2e23','actorLineColor':'#7d8f84','signalColor':'#7d8f84','signalTextColor':'#7d8f84','noteBkgColor':'#c3cbc0','noteTextColor':'#0f2e23','labelBoxBkgColor':'#c3cbc0','labelTextColor':'#0f2e23','loopTextColor':'#7d8f84'}}}%%
@@ -151,7 +152,7 @@ Heraus kommt unter anderem:
 { type: 'sell', brand: 'Rolex', model: 'Submariner Date', ref: '126610LN', year: 2023, price: 11900, box: 1, papers: 1 }
 ```
 
-Das Modell steht nicht in der Nachricht. Die App erkennt es an der Referenz. Ganz ohne KI, nur mit Regeln in `public/shared/parser.js`. Findest du eine Nachricht, an der sie scheitert? [Schick sie uns](https://github.com/tDaisenJr/greybourse-mitmachen/issues/new?title=Text%20nicht%20erkannt&body=Diese%20Nachricht%20wird%20falsch%20erkannt%3A).
+Das Modell steht nicht in der Nachricht. Die App erkennt es an der Referenz. Ganz ohne KI, nur mit Regeln in `public/shared/parser.js`. Die Suche versteht genauso „rolxe sub bis 10k full set“, siehe `public/shared/suche.js`. Findest du eine Nachricht, an der die App scheitert? [Schick sie uns](https://github.com/tDaisenJr/greybourse-mitmachen/issues/new?title=Text%20nicht%20erkannt&body=Diese%20Nachricht%20wird%20falsch%20erkannt%3A).
 
 </details>
 
@@ -203,7 +204,6 @@ Alles echte Baustellen. Mit **Übernehmen** sagst du Bescheid, damit niemand dop
 | Aufgabe | Größe | Wo | |
 |---|---|---|---|
 | **Preise auf Englisch einheitlich**<br>Manche stehen noch als 5.350 € statt €5,350 da. | leicht | `public/core.js`, `public/shared/i18n.js` | [Übernehmen](https://github.com/tDaisenJr/greybourse-mitmachen/issues/new?title=Ich%20%C3%BCbernehme%3A%20Preise%20auf%20Englisch%20einheitlich&body=Ich%20m%C3%B6chte%20diese%20Aufgabe%20bauen.%0A%0ASo%20w%C3%BCrde%20ich%20es%20angehen%3A%20) |
-| **Suche verzeiht Tippfehler**<br>„Submarnier“ soll die Submariner finden. Heute sucht die App mit `LIKE`. | mittel | `src/api.js` | [Übernehmen](https://github.com/tDaisenJr/greybourse-mitmachen/issues/new?title=Ich%20%C3%BCbernehme%3A%20Suche%20verzeiht%20Tippfehler&body=Ich%20m%C3%B6chte%20diese%20Aufgabe%20bauen.%0A%0ASo%20w%C3%BCrde%20ich%20es%20angehen%3A%20) |
 | **Neue Sprache: Französisch oder Italienisch**<br>Das System steht, es fehlt das Wörterbuch. | mittel | `public/shared/lang/` | [Übernehmen](https://github.com/tDaisenJr/greybourse-mitmachen/issues/new?title=Ich%20%C3%BCbernehme%3A%20Neue%20Sprache%3A%20Franz%C3%B6sisch%20oder%20Italienisch&body=Ich%20m%C3%B6chte%20diese%20Aufgabe%20bauen.%0A%0ASo%20w%C3%BCrde%20ich%20es%20angehen%3A%20) |
 | **Chat ohne Nachfragen**<br>Der Chat fragt alle 3 Sekunden nach. Schöner wäre ein Strom mit Server-Sent Events. | mittel | `src/http.js`, `src/chat.js` | [Übernehmen](https://github.com/tDaisenJr/greybourse-mitmachen/issues/new?title=Ich%20%C3%BCbernehme%3A%20Chat%20ohne%20Nachfragen&body=Ich%20m%C3%B6chte%20diese%20Aufgabe%20bauen.%0A%0ASo%20w%C3%BCrde%20ich%20es%20angehen%3A%20) |
 | **Browser-Tests**<br>Getestet wird bisher der Server. Es fehlt jemand, der die Oberfläche durchklickt, etwa mit Playwright. | mittel | `test/` | [Übernehmen](https://github.com/tDaisenJr/greybourse-mitmachen/issues/new?title=Ich%20%C3%BCbernehme%3A%20Browser-Tests&body=Ich%20m%C3%B6chte%20diese%20Aufgabe%20bauen.%0A%0ASo%20w%C3%BCrde%20ich%20es%20angehen%3A%20) |

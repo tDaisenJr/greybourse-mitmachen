@@ -2,6 +2,7 @@
 // db: { all, get, run, tx }  env: { hash, verify, token, sha, now, saveImage, okImage, mail, push, baseUrl, openSignup, openMarket }
 import { STRAP_BRANDS, STRAP_MATERIALS, BRANDS, CONDITIONS, MATERIALS, MOVEMENTS, normRef } from '../public/shared/catalog.js';
 import { tr } from '../public/shared/i18n.js';
+import { deuten, sucheSql } from '../public/shared/suche.js';
 import { beitragVoll } from './strom.js';
 import { LOB, TADEL } from '../public/shared/bewertung.js';
 import { istPrivat, Err, fail, str, num, int, one, flag, routes, r, A, D, ADM, DAY, notify, USER, pub, slim, image, euro, SICHT } from './base.js';
@@ -219,10 +220,9 @@ export function where(c, q) {
   // Uhren und Bänder sind getrennte Kategorien. Profile und Clubs zeigen beides.
   if (q.cat === 'band') add("l.cat='band'"); else if (!q.seller && !q.group) add("l.cat='uhr'");
   if (!w.length) w.push('1=1');
-  for (const t of String(q.q || '').trim().split(/\s+/).filter(Boolean).slice(0, 8)) {
-    const n = normRef(t);
-    add("(l.brand||' '||l.model||' '||l.ref||' '||l.fits||' '||l.descr LIKE ? ESCAPE '\\'" + (n.length > 2 ? ' OR l.nref LIKE ?' : '') + ')', '%' + t.replace(/[\\%_]/g, '\\$&') + '%', ...(n.length > 2 ? [n + '%'] : []));
-  }
+  // Steht im Suchtext ein Preis oder Baujahr, gilt der Filter daneben zuerst
+  if (q.q) { const o = deuten(q.q); for (const x of sucheSql(o, "l.brand||' '||l.model||' '||l.ref||' '||l.fits||' '||l.material||' '||l.city||' '||l.descr", 'l')) add(x.s, ...x.a);
+    for (const [k, f] of [['pmin', 'l.price>=?'], ['pmax', 'l.price<=?'], ['ymin', 'l.year>=?'], ['ymax', 'l.year<=?']]) if (o[k] && nums(k) == null) add(f, o[k]); if (o.set) add('l.box=1 AND l.papers=1'); }
   if (q.welt && Object.hasOwn(WELTEN, q.welt)) { const x = weltSql(q.welt); add(x.sql, ...x.args); }
   const list = (k, col) => { const v = String(q[k] || '').split('|').filter(Boolean).slice(0, 20); if (v.length) add(`${col} IN(${v.map(() => '?')})`, ...v); };
   list('brand', 'l.brand'); list('condition', 'l.condition'); list('material', 'l.material'); list('movement', 'l.movement'); list('country', 'l.country');
@@ -252,7 +252,13 @@ r('GET', '/listings', { market: 1 }, (c) => {
   const from = `FROM listings l JOIN users u ON u.id=l.seller_id WHERE ${st} AND ${w.sql}`;
   const total = c.db.get(`SELECT COUNT(*) n ${from}`, ...w.args).n;
   const ids = c.db.all(`SELECT l.id ${from} ORDER BY ${sort}, l.id DESC LIMIT ${per} OFFSET ?`, ...w.args, (page - 1) * per).map((x) => x.id), rows = ids.length ? c.db.all(`SELECT l.*, ${USER} FROM listings l JOIN users u ON u.id=l.seller_id WHERE l.id IN(${ids})`) : [];
-  return { total, pages: Math.ceil(total / per), page, list: cards(c, ids.map((id) => rows.find((x) => x.id === id))) };
+  const o = c.q.q ? deuten(c.q.q) : null;
+  return { ...(o && { sinn: { statt: o.sinn, pmin: o.pmin, pmax: o.pmax, ymin: o.ymin, ymax: o.ymax, set: o.set } }), total, pages: Math.ceil(total / per), page, list: cards(c, ids.map((id) => rows.find((x) => x.id === id))) };
+});
+// Vorschläge beim Tippen: Modelle, die es gerade gibt, mit Anzahl und günstigstem Preis
+r('GET', '/vorschlag', { market: 1 }, (c) => {
+  const q = str(c.q.q, 100, 'Suche'); if (q.length < 2) return { list: [] }; const o = deuten(q), w = where(c, { q, cat: c.q.cat }), ref = o.worte.some((x) => /\d{3}/.test(x.text[0]) && !x.jahr) ? ',l.ref' : '';
+  return { zusatz: o.zusatz.join(' '), list: c.db.all(`SELECT l.brand,l.model${ref},COUNT(*) n,MIN(l.price) ab FROM listings l JOIN users u ON u.id=l.seller_id WHERE l.status IN('active','reserved') AND u.suspended=0 AND ${w.sql} GROUP BY l.brand,l.model${ref} ORDER BY n DESC,ab LIMIT 6`, ...w.args) };
 });
 r('GET', '/facets', { market: 1 }, (c) => ({ brands: c.db.all("SELECT brand, COUNT(*) n FROM listings WHERE status IN('active','reserved') AND group_id IS NULL AND cat=? GROUP BY brand ORDER BY n DESC, brand", c.q.cat === 'band' ? 'band' : 'uhr') }));
 const visible = (c, id) => {
@@ -622,7 +628,7 @@ r('GET', '/trades', D, (c) => {
   }
   if (c.q.group) { w.push('EXISTS(SELECT 1 FROM trade_groups WHERE trade_id=t.id AND group_id=?)'); a.push(Number(c.q.group)); }
   if (c.q.type === 'sell' || c.q.type === 'buy') { w.push('t.type=?'); a.push(c.q.type); }
-  for (const s of String(c.q.q || '').trim().split(/\s+/).filter(Boolean).slice(0, 6)) { w.push("t.brand||' '||t.model||' '||t.ref||' '||t.nref||' '||t.note LIKE ? ESCAPE '\\'"); a.push('%' + s.replace(/[\\%_]/g, '\\$&') + '%'); }
+  if (c.q.q) { const o = deuten(c.q.q); for (const x of sucheSql(o, "t.brand||' '||t.model||' '||t.ref||' '||t.nref||' '||t.note", 't')) { w.push(x.s); a.push(...x.a); } for (const [k, f] of [['pmin', 't.price>=?'], ['pmax', 't.price<=?'], ['ymin', 't.year>=?'], ['ymax', 't.year<=?']]) if (o[k]) { w.push(f); a.push(o[k]); } if (o.set) w.push('t.box=1 AND t.papers=1'); }
   return { now: c.now, list: c.db.all(`SELECT t.*, ${USER} FROM trades t JOIN users u ON u.id=t.user_id WHERE ${w.join(' AND ')} ORDER BY t.status<>'open', t.id DESC LIMIT 150`, ...a).map((t) => tradeView(c, t)).map(beruehrt(c)).filter((t) => c.q.passt !== '1' || t.hab || t.fuer) };
 });
 // Berührt mich dieser Eintrag? Gesuche, die ich aus dem Lager bedienen kann, und Angebote, die zu meinen Gesuchen passen
