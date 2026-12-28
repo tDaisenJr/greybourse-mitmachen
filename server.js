@@ -30,6 +30,9 @@ db.run("UPDATE users SET dealer='verified' WHERE admin=1 AND dealer='none'"); //
 // Testcode für Freunde: wird nur einmal angelegt. In der Verwaltung gelöscht bleibt er gelöscht, auch nach einem Neustart.
 { const code = String(E.TESTCODE || '').trim(), chef = db.get('SELECT id FROM users WHERE admin=1 ORDER BY id LIMIT 1');
   if (/^[\w-]{8,40}$/.test(code) && chef) db.run("INSERT OR IGNORE INTO invites(code,created_by,note,max_uses,expires,full,test,created) VALUES(?,?,'Testzugang',500,?,1,1,?)", code, chef.id, Date.UTC(2099, 0, 1), Date.now()); }
+// Einmalcode: Einladung für genau eine Person, 30 Tage gültig. Ein neuer Wert in EINMALCODE legt eine neue an, benutzte und gesperrte leben nicht wieder auf.
+{ const code = String(E.EINMALCODE || '').trim(), chef = db.get('SELECT id FROM users WHERE admin=1 ORDER BY id LIMIT 1');
+  if (/^[\w-]{8,40}$/.test(code) && chef) db.run("INSERT OR IGNORE INTO invites(code,created_by,note,max_uses,expires,full,created) VALUES(?,?,'Einmalcode',1,?,1,?)", code, chef.id, Date.now() + 30 * 864e5, Date.now()); }
 setInterval(() => { const t = Date.now(); db.run('DELETE FROM sessions WHERE expires<?', t); db.run('DELETE FROM resets WHERE expires<?', t); db.run('DELETE FROM notifications WHERE read=1 AND created<?', t - 90 * 864e5);   renew(db, t); }, 36e5).unref();
 renew(db, Date.now());
 const server = makeServer(db, env, { trustProxy: yes(E.TRUST_PROXY) || !!E.RAILWAY_PUBLIC_DOMAIN });
