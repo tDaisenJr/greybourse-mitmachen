@@ -509,3 +509,4 @@ html.ruhe .mb *{animation:none!important}html.ruhe .mb .l{stroke-dashoffset:0}@m
 [data-da][data-seite=start] .kopf{position:sticky}
 .mb-z{padding:13px 18px 25px}.mb-h{height:50%}.mb-z .l{opacity:.5}.mb-z .f{opacity:.13}.mb em,.mb .mt-w,.mb .mt-w small{white-space:nowrap}.mb .mt-s b{color:var(--mute)!important}.mb .mt-s.lebt b{color:var(--good)!important}
 @media(max-width:860px){.ins-v>.zeile.zw{flex-wrap:nowrap;gap:12px}.ins-v .wer{min-width:0;flex:1;flex-wrap:nowrap}.ins-v .wer>div{min-width:0}.ins-v .wer .marke.an{display:block;margin:2px 0}.ins-v>.zeile.zw>.knopf{flex:none}.ins-v>.zeile:last-child{gap:6px 18px}.ins-v>.zeile:last-child .mute{margin-left:0}}
+.mb .mt-s.lebt b::before,.mb .mt-s.lebt b::after{content:none!important}.mb-s{display:flex;gap:.3em}.mb-s b{flex:none}.mb-s span{overflow:hidden;text-overflow:ellipsis;min-width:0}
