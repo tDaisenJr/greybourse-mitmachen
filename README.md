@@ -1,3 +1,5 @@
+![Greybourse, der Markt für Uhren](bilder/titel.jpg)
+
 # Greybourse zum Mitentwickeln
 
 Marktplatz für gebrauchte Uhren mit Clubs und Händlerbörse. Das hier ist eine **Kopie** zum Ausprobieren und Bauen. Nichts davon geht von selbst live. Was gut ist, übernimmt to6i in die echte App.
@@ -12,11 +14,43 @@ Mitmachen darf jeder. Die Rechte am Code bleiben bei to6i, eine eigene Veröffen
 
 Kleine Änderungen gehen auch ohne Installation: in deiner Kopie eine Datei öffnen, auf den Stift tippen, ändern und speichern. Danach in deiner Kopie auf **Contribute** und **Open pull request** tippen, schon liegt der Vorschlag bei to6i.
 
-![Der Markt mit Beispieluhren](bilder/markt.jpg)
+## Das kann Greybourse
 
-![Startseite, Profil und Händlerchat am Handy](bilder/handy.jpg)
+![Rundgang durch die App: Markt, Lager, Preisverlauf, Tagesregatta und Gaudi Card](bilder/rundgang.gif)
 
-Personen, Uhren und Preise auf den Bildern sind erfunden.
+### Für Händler
+
+- **Händlerbörse:** Angebote und Gesuche unter geprüften Händlern, mit Ablaufzeit statt endloser WhatsApp-Gruppen
+- **Lager:** Einkauf, Verkauf und Marge nach Steuer auf einen Blick
+- **Import:** Liste aus Excel oder WhatsApp einfügen, die App erkennt Uhr, Referenz und Preis
+
+![Händlerbörse, Lager mit Marge und Import am Handy](bilder/haendler.jpg)
+
+### Clubs und Chats
+
+- **Clubs auf Einladung:** für andere unsichtbar, mit eigenem Titelbild und kurzem Film beim Eintreten
+- **Gruppenchat:** mit Umfragen, Treffen, Preisraten und Poker
+
+![Clubs auf Einladung und Gruppenchat vor dem Bootshaus aus dem Clubfilm](bilder/clubs.jpg)
+
+### Spielen und sammeln
+
+- **Aura und Gaudi Card:** Wer hilft, handelt und mitmacht, sammelt Aura und steigt im Rang. Die Karte zeigt auf der Rückseite den Umsatz.
+- **Tagesregatta, Preisduelle und Kartenblatt:** jeden Tag ein paar Minuten
+
+![Gaudi Card, Tagesregatta und Kartenblatt](bilder/spielen.jpg)
+
+### Wissen, was eine Uhr wert ist
+
+- **Uhrenpreise seit 1968:** neun bekannte Modelle, neu, gebraucht und im Vergleich zur Inflation
+- **Vintage:** alles ab 25 Jahren, mit Daten zu den Referenzen
+- **Bewertungen:** nur nach einem abgeschlossenen Handel, beide Seiten bewerten verdeckt
+
+![Preisverlauf, Vintage-Uhren und Bewertungen](bilder/wissen.jpg)
+
+Dazu kommen eine tägliche Uhrenzeitung, Edelmetallkurse, Suchalarme, Deutsch und Englisch, heller und dunkler Modus.
+
+Personen, Angebote und Bewertungen auf den Bildern sind erfunden, die Uhrenbilder sind Symbolbilder.
 
 ## In fünf Minuten starten
 
