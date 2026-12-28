@@ -4,6 +4,14 @@ Marktplatz für gebrauchte Uhren mit Clubs und Händlerbörse. Das hier ist eine
 
 Mitmachen darf jeder. Die Rechte am Code bleiben bei to6i, eine eigene Veröffentlichung bitte vorher absprechen. Für Three.js und die Schriften gelten deren Lizenzen, sie liegen jeweils daneben.
 
+## Direkt loslegen
+
+- **[Eigene Kopie machen (Fork)](https://github.com/tDaisenJr/greybourse-mitmachen/fork)**: mit kostenlosem GitHub-Konto. Die Kopie gehört dir, du kannst darin alles ändern und to6i deine Verbesserung vorschlagen.
+- **[Code herunterladen (ZIP)](https://github.com/tDaisenJr/greybourse-mitmachen/archive/refs/heads/main.zip)**: ohne Konto. Zum Ansehen und Ausprobieren auf deinem Rechner.
+- **[Idee oder Fehler melden](https://github.com/tDaisenJr/greybourse-mitmachen/issues/new)**: mit GitHub-Konto, ohne Programmieren.
+
+Kleine Änderungen gehen auch ohne Installation: in deiner Kopie eine Datei öffnen, auf den Stift tippen, ändern und speichern.
+
 ![Der Markt mit Beispieluhren](bilder/markt.jpg)
 
 ![Startseite, Profil und Händlerchat am Handy](bilder/handy.jpg)
