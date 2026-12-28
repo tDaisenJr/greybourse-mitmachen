@@ -1,6 +1,7 @@
 import { createServer } from 'node:http';
 import { createReadStream, statSync, readFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
+import { createHash } from 'node:crypto';
 import { join, extname, normalize, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { handle, listingForShare } from './api.js';
@@ -18,14 +19,16 @@ export function makeServer(db, env, { trustProxy = false, limits = true } = {}) 
   const secure = env.baseUrl.startsWith('https:'), cookie = secure ? '__Host-unruh' : 'unruh';
   // Alle Bausteine, die app.js braucht, gleich im Kopf nennen: Sie laden dann nebeneinander statt nacheinander
   const teile = new Set(); const such = (f) => { if (teile.has(f)) return; teile.add(f); for (const m of readFileSync(join(PUB, f), 'utf8').matchAll(/^(?:import|export)[^;'"]*from\s*'(\.[^']+)'/gm)) such(join(f, '..', m[1]).split(sep).join('/')); }; such('app.js');
-  const index = readFileSync(join(PUB, 'index.html'), 'utf8').replace('</head>', `<link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>${[...teile].map((f) => `<link rel="modulepreload" href="/${f}">`).join('')}</head>`);
+  // Im Betrieb steckt die Fassung in der Adresse. Dateien bleiben dann ein Jahr im Handy und jede neue Fassung kommt trotzdem sofort an.
+  const alles = [...teile, 'app.css', 'haus.css', 'shared/lang/en.js'], V = process.env.NODE_ENV === 'production' ? '/v-' + createHash('sha256').update(alles.map((f) => readFileSync(join(PUB, f))).join()).digest('hex').slice(0, 10) : '';
+  const index = readFileSync(join(PUB, 'index.html'), 'utf8').replace(/(href|src)="(app\.css|haus\.css|app\.js)"/g, `$1="${V}/$2"`).replace('</head>', `<link rel="preload" href="${V}/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>${[...teile].map((f) => `<link rel="modulepreload" href="${V}/${f}">`).join('')}</head>`);
 
   return createServer(async (req, res) => {
     const send = (code, body, type = 'application/json; charset=utf-8', h = {}) => { res.writeHead(code, { 'content-type': type, ...h }); res.end(req.method === 'HEAD' ? undefined : body); };
     res.setHeader('x-content-type-options', 'nosniff'); res.setHeader('referrer-policy', 'same-origin'); res.setHeader('content-security-policy', CSP);
     if (secure) res.setHeader('strict-transport-security', 'max-age=15552000');
     try {
-      const url = new URL(req.url, 'http://x'), path = url.pathname;
+      const url = new URL(req.url, 'http://x'), fest = V && url.pathname.startsWith(V + '/'), path = fest ? url.pathname.slice(V.length) : url.pathname.replace(/^\/v-[0-9a-f]{10}(?=\/)/, '');
       const ip = (trustProxy && String(req.headers['x-forwarded-for'] || '').split(',').pop().trim()) || req.socket.remoteAddress;
       if (path === '/gesund') return send(200, '{"ok":true}');
       if (path.startsWith('/api/')) {
@@ -67,7 +70,7 @@ export function makeServer(db, env, { trustProxy = false, limits = true } = {}) 
       let st; try { st = file.startsWith(root + sep) && statSync(file); } catch { /* fehlt */ }
       if (!st || !st.isFile()) return send(404, 'Nicht gefunden', 'text/plain; charset=utf-8');
       const tag = `"${st.size.toString(36)}-${Math.round(st.mtimeMs).toString(36)}"`;
-      res.setHeader('cache-control', up || path.startsWith('/fonts/') || path.startsWith('/film/') || path.startsWith('/img/') ? 'private, max-age=31536000, immutable' : 'no-cache'); res.setHeader('etag', tag);
+      res.setHeader('cache-control', fest || up || path.startsWith('/fonts/') || path.startsWith('/film/') || path.startsWith('/img/') ? 'private, max-age=31536000, immutable' : 'no-cache'); res.setHeader('etag', tag);
       if (req.headers['if-none-match'] === tag) { res.writeHead(304); return res.end(); }
       if (!up && /\.(js|css|json|svg)$/.test(file)) { res.setHeader('vary', 'accept-encoding'); if (/\bgzip\b/.test(req.headers['accept-encoding'] || '')) { const b = gepackt(file, tag); res.writeHead(200, { 'content-type': TYPES[extname(file)] || 'application/octet-stream', 'content-encoding': 'gzip', 'content-length': b.length }); return res.end(req.method === 'HEAD' ? undefined : b); } }
       // Videos in Stücken: Safari spielt sie sonst nicht ab

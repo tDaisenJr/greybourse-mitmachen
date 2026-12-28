@@ -1,6 +1,7 @@
 // Die Gaudi Card: springt auf, wenn man auf den Punktestand tippt. Hinten stehen Umsatz, Inserate und Bilanz. Material nach Rang, gravierte Motive, statt eines Chips eine laufende Unruh.
 import { h, raw, html, $, get, eur } from './core.js';
 import { BILDER } from './bilder.js';
+import { quellen } from './bilder-form.js';
 import { watch, noPhoto } from './watch.js';
 import { STRAP_BRANDS } from './shared/catalog.js';
 import { rank, STUFEN, MOTIVE } from './shared/aura.js';
@@ -9,7 +10,7 @@ import { count, nr, burst } from './fun.js';
 import { tr, loc } from './shared/i18n.js';
 // Beispielbilder: Studioaufnahmen eigener Uhrenmodelle. Was nicht dabei ist, wird gezeichnet.
 export const bild = (n) => new URL(`./img/${n}.webp`, import.meta.url).pathname;
-export const pic = (u, alt = '') => { u ||= noPhoto; const n = u.replace('zeichnung:', '').replace(':', '-').replaceAll(',', '-'); if (BILDER.has(n)) return h`<img src="${bild(n)}" alt="${alt}" loading="lazy">`; return u.startsWith('band:') ? raw(strap(u)) : u.startsWith('zeichnung:') ? raw(watch(u)) : h`<img src="${u}" alt="${alt}" loading="lazy">`; };
+export const pic = (u, alt = '', sizes = '(min-width:861px) 320px, 50vw') => { u ||= noPhoto; const n = u.replace('zeichnung:', '').replace(':', '-').replaceAll(',', '-'); if (BILDER.has(n)) return h`<img src="${bild(n)}" alt="${alt}" loading="lazy">`; return u.startsWith('band:') ? raw(strap(u)) : u.startsWith('zeichnung:') ? raw(watch(u)) : h`<img src="${u}"${quellen(u, sizes)} alt="${alt}" loading="lazy">`; };
 const ruhig = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 // Guilloché wie auf Zifferblättern: verschlungene Rosetten, gerechnet statt gezeichnet

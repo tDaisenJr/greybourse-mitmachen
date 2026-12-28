@@ -71,7 +71,7 @@ Personen, Angebote und Bewertungen auf den Bildern sind erfunden, die Uhrenbilde
 | **0** Bauschritte | Datei speichern, Seite neu laden, fertig |
 | **160** Endpunkte | in reinem JavaScript, ohne Express |
 | **51** Tabellen | in einer einzigen SQLite-Datei |
-| **79** Tests | in etwa fünf Sekunden durch |
+| **81** Tests | in etwa fünf Sekunden durch |
 
 ```mermaid
 %%{init: {'theme':'base','themeVariables':{'primaryColor':'#12382b','primaryTextColor':'#ffffff','primaryBorderColor':'#0f2e23','lineColor':'#7d8f84','clusterBkg':'#c3cbc0','clusterBorder':'#9dab9f','titleColor':'#0f2e23','edgeLabelBackground':'#12382b','actorBkg':'#12382b','actorTextColor':'#ffffff','actorBorder':'#0f2e23','actorLineColor':'#7d8f84','signalColor':'#7d8f84','signalTextColor':'#7d8f84','noteBkgColor':'#c3cbc0','noteTextColor':'#0f2e23','labelBoxBkgColor':'#c3cbc0','labelTextColor':'#0f2e23','loopTextColor':'#7d8f84'}}}%%

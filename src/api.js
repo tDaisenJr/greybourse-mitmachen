@@ -206,7 +206,7 @@ r('POST', '/push', A, (c) => {
   if (!/(^|\.)(googleapis\.com|push\.apple\.com|mozilla\.com|windows\.com)$/.test(host)) fail(400, 'Dieser Browser wird für Mitteilungen nicht unterstützt.');
   c.db.run('INSERT INTO push VALUES(?,?,?,?) ON CONFLICT(endpoint) DO UPDATE SET user_id=excluded.user_id,data=excluded.data', e, c.user.id, JSON.stringify(c.b).slice(0, 2000), c.now);
 });
-r('POST', '/upload', A, async (c) => ({ url: await c.env.saveImage(c.b.data) }));
+r('POST', '/upload', A, async (c) => ({ url: await c.env.saveImage(c.b.data, c.b.klein) }));
 r('POST', '/report', A, (c) => {
   c.db.run('INSERT INTO reports(user_id,kind,target_id,reason,created) VALUES(?,?,?,?,?)', c.user.id, one(c.b.kind, ['listing', 'user', 'post', 'group', 'trade', 'question', 'answer', 'review'], 'Art'), int(c.b.id, 1, 1e12, 'Ziel', 1), str(c.b.reason, 500, 'Grund', 1), c.now);
   for (const a of c.db.all('SELECT id FROM users WHERE admin=1')) notify(c, a.id, 'Neue Meldung eingegangen', 'admin', 1);
@@ -254,7 +254,7 @@ export function anreichern(c, list) {
     return { ...l, verlauf: p.length > 1 ? p.map((x) => [x.created, x.price]) : null, bilder: b.length > 1 ? b : null, lage: l.ref ? market(c, { ...l, nref: normRef(l.ref) }) : null, bezug: bezug(l.seller) }; });
 }
 // Eingelöste Plätze im Schaufenster, als solche gekennzeichnet, in wechselnder Reihenfolge
-r('GET', '/schaufenster', { market: 1 }, (c) => ({ list: anreichern(c, cards(c, c.db.all(`SELECT l.*, ${USER} FROM listings l JOIN users u ON u.id=l.seller_id WHERE l.spot>? AND l.status='active' AND l.group_id IS NULL AND u.suspended=0 ORDER BY RANDOM() LIMIT 4`, c.now))) }));
+r('GET', '/schaufenster', { market: 1 }, (c) => ({ list: anreichern(c, cards(c, c.db.all(`SELECT l.*, ${USER} FROM listings l JOIN users u ON u.id=l.seller_id WHERE l.spot>? AND l.status='active' AND l.group_id IS NULL AND u.suspended=0 ORDER BY (l.id*7919+?)%997 LIMIT 4`, c.now, Math.floor(c.now / 36e5)))) }));
 r('GET', '/listings', { market: 1 }, (c) => {
   if (c.q.group) { if (!c.user) fail(401, 'Bitte melde dich an.'); needMember(c, Number(c.q.group)); }
   const w = where(c, c.q), page = Math.max(1, Number(c.q.page) || 1), per = 24;

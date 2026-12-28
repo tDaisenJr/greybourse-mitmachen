@@ -24,6 +24,21 @@ export function openDb(file) {
 const kdf = (p, salt) => new Promise((ok, no) => scrypt(p, salt, 64, { N: 32768, r: 8, p: 1, maxmem: 128 * 1024 * 1024 }, (e, k) => (e ? no(e) : ok(k))));
 const DUMMY = '00'.repeat(16) + ':' + '00'.repeat(64);
 
+// Breite und Höhe aus dem Dateikopf. 0, wenn unbekannt.
+export function masse(b, typ) {
+  const ok = (w, h) => (w > 0 && h > 0 && w < 1e4 && h < 1e4 ? [w, h] : [0, 0]);
+  try {
+    if (typ === 'png') return ok(b.readUInt32BE(16), b.readUInt32BE(20));
+    if (typ === 'webp') { const t = b.toString('latin1', 12, 16); return t === 'VP8 ' ? ok(b.readUInt16LE(26) & 0x3fff, b.readUInt16LE(28) & 0x3fff) : t === 'VP8L' ? ok((b.readUInt32LE(21) & 0x3fff) + 1, ((b.readUInt32LE(21) >>> 14) & 0x3fff) + 1) : t === 'VP8X' ? ok(b.readUIntLE(24, 3) + 1, b.readUIntLE(27, 3) + 1) : [0, 0]; }
+    for (let i = 2; i < b.length - 9;) { if (b[i] !== 0xff) return [0, 0]; const m = b[i + 1]; if (m >= 0xc0 && m <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(m)) return ok(b.readUInt16BE(i + 7), b.readUInt16BE(i + 5)); i += 2 + b.readUInt16BE(i + 2); }
+  } catch { /* Kopf unvollständig */ } return [0, 0];
+}
+function pruefe(data) {
+  const m = /^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/.exec(String(data || '')); if (!m) throw new Err(400, 'Bitte lade ein Bild als JPG, PNG oder WebP hoch.');
+  const b = Buffer.from(m[2], 'base64'); if (b.length > 6e6) throw new Err(400, 'Das Bild ist zu groß.');
+  const ok = m[1] === 'jpeg' ? b[0] === 0xff && b[1] === 0xd8 : m[1] === 'png' ? b.toString('latin1', 1, 4) === 'PNG' : b.toString('latin1', 8, 12) === 'WEBP';
+  if (!ok) throw new Err(400, 'Diese Datei ist kein gültiges Bild.'); const [w, h] = masse(b, m[1]); return { b, w, h, end: { jpeg: 'jpg', png: 'png', webp: 'webp' }[m[1]] };
+}
 export function makeEnv(db, dir, o = {}) {
   const uploads = join(dir, 'uploads'); mkdirSync(uploads, { recursive: true });
   const vf = join(dir, 'push-schluessel.json');
@@ -37,13 +52,10 @@ export function makeEnv(db, dir, o = {}) {
     // Rechnet auch bei unbekannter E-Mail, damit die Antwortzeit nichts verrät
     verify: async (p, h) => { const [s, k] = (h || DUMMY).split(':'); return timingSafeEqual(await kdf(p, Buffer.from(s, 'hex')), Buffer.from(k, 'hex')) && !!h; },
     okImage: (u) => /^\/uploads\/[A-Za-z0-9_-]{20,40}\.(jpg|png|webp)$/.test(u) || (o.demo && /^(zeichnung|band):[a-z0-9,]+$/.test(u)),
-    saveImage: async (data) => {
-      const m = /^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/.exec(String(data || '')); if (!m) throw new Err(400, 'Bitte lade ein Bild als JPG, PNG oder WebP hoch.');
-      const b = Buffer.from(m[2], 'base64'); if (b.length > 6e6) throw new Err(400, 'Das Bild ist zu groß.');
-      const ok = m[1] === 'jpeg' ? b[0] === 0xff && b[1] === 0xd8 : m[1] === 'png' ? b.toString('latin1', 1, 4) === 'PNG' : b.toString('latin1', 8, 12) === 'WEBP';
-      if (!ok) throw new Err(400, 'Diese Datei ist kein gültiges Bild.');
-      const name = randomBytes(18).toString('base64url') + '.' + { jpeg: 'jpg', png: 'png', webp: 'webp' }[m[1]];
-      await writeFile(join(uploads, name), b); return '/uploads/' + name;
+    // Maße stehen im Dateinamen (…-1600x1200.webp). Mit kleiner Fassung endet er auf k, die kleine auf s.
+    saveImage: async (data, klein) => {
+      const a = pruefe(data), b = klein ? pruefe(klein) : null, stamm = randomBytes(18).toString('base64url') + (a.w ? `-${a.w}x${a.h}` : ''), mit = b && a.w && a.end === b.end && b.b.length < a.b.length;
+      const name = stamm + (mit ? 'k' : '') + '.' + a.end; if (mit) await writeFile(join(uploads, stamm + 's.' + a.end), b.b); await writeFile(join(uploads, name), a.b); return '/uploads/' + name;
     },
     mail: async (to, subject, text) => {
       if (o.demo || to.endsWith('.test')) return;

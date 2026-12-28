@@ -10,42 +10,38 @@ let D = null, uhr = null;
 const preis = (l) => D?.list.find((x) => x.sym === l[1])?.gramm * l[2];
 // Jede Ziffer ist eine kleine Rolle, die auf den neuen Wert dreht
 const rollen = (t) => h`<span class="mt-z" data-u aria-hidden="true">${[...t].map((c) => (/\d/.test(c) ? h`<i style="--d:${c}"><u>${raw('0\n1\n2\n3\n4\n5\n6\n7\n8\n9')}</u></i>` : h`<s>${c}</s>`))}</span><span class="vh" data-u>${t}</span>`;
-const linie = (l, w = 54, hh = 18) => { if (l.length < 3) return ''; const a = Math.min(...l), b = Math.max(...l), k = b - a || 1; return h`<svg class="mt-l" viewBox="0 0 ${w} ${hh}" width="${w}" height="${hh}" aria-hidden="true"><path pathLength="1" d="${l.map((v, i) => `${i ? 'L' : 'M'}${((i / (l.length - 1)) * w).toFixed(1)} ${(hh - 2 - ((v - a) / k) * (hh - 4)).toFixed(1)}`).join('')}"/></svg>`; };
 const barren = (sym) => h`<svg class="mt-b mt-${sym}" viewBox="0 0 34 20" aria-hidden="true"><path class="b1" d="M7 4h20l5 13H2z"/><path class="b2" d="M7 4h20l-2.200 3.500H9.200z"/><path class="b3" d="M12 1l5 0-7 19h-5z"/><text x="17" y="15.500" text-anchor="middle">${PZ[sym]}</text></svg>`;
-const teile = () => D.list.map((x) => ({ k: x.sym, x, name: x.name, wert: x.gramm }));
 const unze = (x) => { const n = x.gramm * 31.1034768; return n < 100 ? eurG(n) : ganz(n); };
-const metall = (t) => h`<li data-k="${t.k}" data-w="${t.wert}"><button data-act="metall-auf">${barren(t.x.sym)}<b>${t.name}</b><span class="mt-w">${rollen(eurG(t.wert))}<small>je Gramm</small></span><span class="mt-u"><span data-u>${unze(t.x)}</span> <small>je Unze</small></span>${linie(t.x.linie)}${t.x.diff != null && h`<em class="${richtung(t.x.diff)}" data-u>${proz(t.x.diff)}</em>`}</button></li>`;
 const richtung = (d) => (d > 0 ? 'auf' : d < 0 ? 'ab' : '');
 // Live heißt: der jüngste Kurs ist höchstens zehn Minuten alt. Sonst steht da, von wann er ist.
 const neust = () => Math.max(...D.list.map((x) => x.t)), live = () => !D.beispiel && Date.now() - neust() < 6e5;
 const uhrzeit = () => { const t = new Date(neust()), o = { hour: '2-digit', minute: '2-digit' }; return t.toDateString() === new Date().toDateString() ? t.toLocaleTimeString(loc(), o) : t.toLocaleString(loc(), { day: 'numeric', month: 'numeric', ...o }); };
 const schild = () => h`<b>${live() ? 'Live' : 'Stand'}</b><span data-u>${uhrzeit()}</span>`;
-// Auf der Startseite vor dem Anmelden groß, sonst als schmaler Streifen unter dem Kopf
-const ziel = () => $('#mt-gast') || $('#metall');
-const reihe = (l) => h`<div class="mt-k"><div class="mt-r"><ul>${l}</ul><ul aria-hidden="true" inert>${l}</ul></div></div>`;
+/* ---------- Der Ticker ---------- */
+// Ein Metall steht auf der Bühne: Barren, Kurs auf Rollen, der Verlauf als Horizont. Dazu ein Satz, der sagt, was gerade passiert. Alles aus echten Kursen gerechnet.
+const LAUNE = (d) => (d == null ? '' : d > .01 ? 'glänzt' : d > .0005 ? 'legt zu' : d < -.01 ? 'rutscht ab' : d < -.0005 ? 'gibt nach' : 'hält still');
+const PROBE = { XAU: ['100 g Gold 750', 75], XAG: ['100 g Silber 925', 92.5], XPT: ['100 g Platin 950', 95], XPD: ['100 g Palladium 950', 95] };
+const satz = (x) => { const [n, g] = PROBE[x.sym], w = x.gramm * g, a = x.diff == null ? null : w - w / (1 + x.diff); return a == null || Math.abs(a) < .5 ? h`<span>${n}</span> <b data-u>${ganz(w)}</b>` : h`<b data-u class="${richtung(a)}">${a > 0 ? '+' : '−'}${ganz(Math.abs(a))}</b> <span>${`auf ${n}`}</span>`; };
+const huegel = (l) => { if (l.length < 3) return ''; const a = Math.min(...l), k = Math.max(...l) - a || 1, p = l.map((v, i) => [(i / (l.length - 1)) * 200, 52 - ((v - a) / k) * 40]), d = p.map((q, i) => `${i ? 'L' : 'M'}${q[0].toFixed(1)} ${q[1].toFixed(1)}`).join(''); return h`<svg class="mb-h" viewBox="0 0 200 60" preserveAspectRatio="none" aria-hidden="true"><path class="f" d="${d}V60H0Z"/><path class="l" pathLength="1" d="${d}"/></svg>`; };
+const klotz = (sym) => h`<span class="mb-b mt-${sym}" aria-hidden="true"><svg viewBox="0 0 76 48"><path class="s" d="M8 40h60l6 5H2z"/><path class="u" d="M14 12h48l10 28H4z"/><path class="o" d="M20 4h36l6 8H14z"/><path class="k" d="M20 4h36l1 1.4H19z"/><text x="38" y="32" text-anchor="middle">${PZ[sym]}</text></svg><i></i></span>`;
+const zelle = (x, i) => h`<button class="mb-z ${i === 0 && 'an'}" data-act="metall-auf" data-k="${x.sym}" data-w="${x.gramm}">${huegel(x.linie)}${klotz(x.sym)}<span class="mb-t"><span class="mb-n"><b>${x.name}</b> ${LAUNE(x.diff)}</span><span class="mt-w">${rollen(eurG(x.gramm))}<small>je Gramm</small></span><span class="mb-s">${satz(x)}</span></span>${x.diff != null && h`<em class="${richtung(x.diff)}" data-u>${proz(x.diff)}</em>`}</button>`;
+let wechsel = 0; const ruht = () => document.documentElement.classList.contains('ruhe') || matchMedia('(prefers-reduced-motion:reduce)').matches;
+const zeigM = (b, i) => { const l = [...b.querySelectorAll('.mb-z')], n = (i + l.length) % l.length; l.forEach((z, j) => z.classList.toggle('an', j === n)); b.querySelectorAll('.mb-p i').forEach((p, j) => p.classList.toggle('an', j === n)); };
 export function metallBand() {
-  const b = ziel(), top = $('#metall'); const an = document.documentElement.hasAttribute('data-gaudi'); if (top) top.hidden = !an || b !== top || (D && !D.list.length); if (!an) return; if (!b || !D?.list.length || b.firstChild) return; b.className = b === top ? 'mt' : 'mt gast'; const l = teile().map(metall);
-  b.innerHTML = html(h`<span class="mt-s ${live() && 'lebt'}">${schild()}</span>${reihe([l, l, l])}`); laufen($('.mt-k', b));
+  const b = $('#metall'), an = document.documentElement.hasAttribute('data-gaudi'); if (!b) return; b.hidden = !an || !D?.list.length; if (b.hidden || b.firstChild) return; b.className = 'mt mb';
+  b.innerHTML = html(h`<div class="mb-r">${D.list.map(zelle)}</div><span class="mt-s ${live() && 'lebt'}">${schild()}</span><span class="mb-p" aria-hidden="true">${D.list.map((x, i) => h`<i class="${i === 0 && 'an'}"></i>`)}</span>`);
+  // Wischen blättert, sonst geht es von selbst weiter. Wer den Finger darauf hat, hält es an.
+  let x0 = null, halt = 0, weit = 0; const r = $('.mb-r', b), nr = () => [...r.children].findIndex((z) => z.classList.contains('an'));
+  r.addEventListener('pointerdown', (e) => { x0 = e.clientX; weit = 0; halt = 1; }); r.addEventListener('pointerup', (e) => { const d = x0 == null ? 0 : e.clientX - x0; weit = Math.abs(d); x0 = null; if (weit > 30) zeigM(b, nr() + (d < 0 ? 1 : -1)); setTimeout(() => { halt = 0; }, 3500); }); r.addEventListener('pointercancel', (e) => { x0 = null; halt = 0; });
+  r.addEventListener('click', (e) => { if (weit > 30) { e.preventDefault(); e.stopPropagation(); weit = 0; } }, true); r.addEventListener('focusin', (e) => { if (e.target.matches(':focus-visible')) { halt = 1; zeigM(b, [...r.children].indexOf(e.target)); } }); r.addEventListener('focusout', () => { halt = 0; });
+  clearInterval(wechsel); wechsel = setInterval(() => { if (!halt && !b.hidden && !document.hidden && !ruht()) zeigM(b, nr() + 1); }, 4800);
 }
-// Das Band läuft von selbst, wird unter dem Zeiger langsamer und lässt sich ziehen und anschubsen
-const still = () => document.documentElement.classList.contains('ruhe') || matchMedia('(prefers-reduced-motion:reduce)').matches;
-function laufen(k) {
-  const r = $('.mt-r', k), ul = r.firstElementChild, grund = k.closest('.gast') ? 46 : 30; let x = 0, v = grund, halt = 0, zug = null, weit = 0, sicht = true, zuletzt = 0, w = 0;
-  const sehen = new IntersectionObserver((l) => l.forEach((e) => e.target.classList.toggle('drin', e.isIntersecting)), { root: k, rootMargin: '0px -3% 0px -3%' }); r.querySelectorAll('li').forEach((li) => sehen.observe(li));
-  new IntersectionObserver(([e]) => { sicht = e.isIntersecting; }).observe(k); new ResizeObserver(() => { w = ul.offsetWidth; }).observe(ul);
-  k.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') halt = 1; }); k.addEventListener('pointerleave', () => { halt = 0; });
-  k.addEventListener('focusin', (e) => { if (e.target.matches(':focus-visible')) { halt = 2; x = Math.max(0, e.target.closest('li').offsetLeft - 60); } }); k.addEventListener('focusout', () => { halt = 0; });
-  k.addEventListener('pointerdown', (e) => { if (e.button || still()) return; zug = { x: e.clientX, t: e.timeStamp }; weit = 0; });
-  const zieh = (e) => { if (!k.isConnected) return ab(); if (!zug) return; const d = zug.x - e.clientX, t = Math.max(1, e.timeStamp - zug.t); weit += Math.abs(d); if (weit > 5) k.classList.add('zieht'); x += d; v = v * .5 + (d / t) * 500; zug = { x: e.clientX, t: e.timeStamp }; };
-  const los = () => { if (zug) { zug = null; v = Math.max(-2400, Math.min(2400, v)); setTimeout(() => k.classList.remove('zieht')); } }, ab = () => { removeEventListener('pointermove', zieh); removeEventListener('pointerup', los); removeEventListener('pointercancel', los); };
-  addEventListener('pointermove', zieh); addEventListener('pointerup', los); addEventListener('pointercancel', los); k.addEventListener('dragstart', (e) => e.preventDefault()); k.addEventListener('click', (e) => { if (weit > 5) { e.preventDefault(); e.stopPropagation(); weit = 0; } }, true);
-  const takt = (t) => { if (!k.isConnected) { sehen.disconnect(); ab(); return; } requestAnimationFrame(takt); const dt = Math.min(.05, (t - zuletzt) / 1000); zuletzt = t; if (!sicht || document.hidden || !w) return; if (still()) { r.style.transform = ''; return; }
-    if (!zug) { const soll = halt === 2 ? 0 : halt ? grund * .25 : grund; v += (soll - v) * Math.min(1, dt * 2.4); x += v * dt; } x = ((x % w) + w) % w; r.style.transform = `translate3d(${-x}px,0,0)`; }; requestAnimationFrame(takt);
-}
-function nach() { // Neue Werte einsetzen, ohne das Band anzuhalten
-  const b = ziel(); if (!b?.firstChild) return; const sch = $('.mt-s', b); sch.innerHTML = html(schild()); sch.classList.toggle('lebt', live()); for (const t of teile()) for (const li of b.querySelectorAll(`[data-k="${t.k}"]`)) { const s = eurG(t.wert), z = li.querySelector('.mt-z'), alt = li.querySelector('.vh').textContent; if (alt === s) continue; const hoch = t.wert > Number(li.dataset.w || 0); li.dataset.w = t.wert;
-    if (alt.length !== s.length) li.querySelector('.mt-w').innerHTML = html(h`${rollen(s)}<small>je Gramm</small>`); else { [...s].forEach((c, i) => { const e = z.children[i]; if (e.tagName === 'I') e.style.setProperty('--d', c); else e.textContent = c; }); li.querySelector('.vh').textContent = s; }
-    li.querySelector('.mt-u span').textContent = unze(t.x); const em = li.querySelector('em'); if (em && t.x.diff != null) { em.textContent = proz(t.x.diff); em.className = richtung(t.x.diff); } li.classList.remove('puls', 'hoch', 'tief'); void li.offsetWidth; li.classList.add('puls', hoch ? 'hoch' : 'tief'); }
+function nach() { // Neue Kurse einsetzen. Steigt einer, blitzt der Barren auf und Funken fliegen, fällt er, sackt er kurz ab.
+  const b = $('#metall'); if (!b?.firstChild) return; const sch = $('.mt-s', b); sch.innerHTML = html(schild()); sch.classList.toggle('lebt', live());
+  for (const x of D.list) { const z = b.querySelector(`[data-k="${x.sym}"]`); if (!z) continue; const alt = +z.dataset.w, s = eurG(x.gramm); if (z.querySelector('.mt-w .vh').textContent === s) continue; z.dataset.w = x.gramm; const war = z.querySelector('.mt-w .vh').textContent, m = z.querySelector('.mt-z');
+    if (war.length !== s.length) z.querySelector('.mt-w').innerHTML = html(h`${rollen(s)}<small>je Gramm</small>`); else { [...s].forEach((c, i) => { const e = m.children[i]; if (e.tagName === 'I') e.style.setProperty('--d', c); else e.textContent = c; }); z.querySelector('.mt-w .vh').textContent = s; }
+    z.querySelector('.mb-s').innerHTML = html(satz(x)); z.querySelector('.mb-n').innerHTML = html(h`<b>${x.name}</b> ${LAUNE(x.diff)}`); const em = z.querySelector('em'); if (em && x.diff != null) { em.textContent = proz(x.diff); em.className = richtung(x.diff); }
+    z.classList.remove('hoch', 'tief'); void z.offsetWidth; z.classList.add(x.gramm > alt ? 'hoch' : 'tief'); if (x.gramm > alt && z.classList.contains('an') && !ruht()) { const f = document.createElement('span'); f.className = 'mb-f'; f.innerHTML = Array.from({ length: 9 }, (_, i) => `<i style="--a:${-160 + i * 17}deg;--l:${30 + (i * 13) % 26}px;--v:${(i % 4) * 40}ms"></i>`).join(''); z.querySelector('.mb-b').append(f); setTimeout(() => f.remove(), 1300); } }
 }
 // Schon vor der ersten Seite holen, damit das Band nicht nachrutscht
 let vor = null; export const metallVor = () => (vor ??= get('/metalle').then((x) => { D = x; }, () => { D = { list: [] }; }));
