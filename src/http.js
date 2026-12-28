@@ -52,6 +52,7 @@ export function makeServer(db, env, { trustProxy = false, limits = true } = {}) 
       }
       if (req.method !== 'GET' && req.method !== 'HEAD') return send(405, 'Nicht erlaubt', 'text/plain');
       // Kurze Links zum Teilen, mit Vorschau für WhatsApp und Co.
+      if (path === '/app') return send(302, '', 'text/plain', { location: '/#app' });
       let m = path.match(/^\/i\/([\w-]+)$/); if (m) return send(302, '', 'text/plain', { location: '/#einladung-' + m[1] });
       m = path.match(/^\/d\/([\w-]+)$/); if (m) return send(302, '', 'text/plain', { location: '/#duell-' + m[1] });
       m = path.match(/^\/a\/(\d+)$/);
