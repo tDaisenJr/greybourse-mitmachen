@@ -1,0 +1,20 @@
+{
+  "name": "unruh",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Marktplatz, Clubs und Händlerbörse für Uhren",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning server.js",
+    "demo": "node --disable-warning=ExperimentalWarning tools/demo.js",
+    "demo:handy": "node --disable-warning=ExperimentalWarning tools/demo.js --wlan",
+    "backup": "node --disable-warning=ExperimentalWarning tools/backup.js",
+    "test": "node --disable-warning=ExperimentalWarning --test test/*.test.js"
+  },
+  "dependencies": {
+    "web-push": "^4.0.0"
+  }
+}

@@ -1,0 +1,25 @@
+// Auktionen für die Zeitung. Ergebnisse und Termine von Hand geprüft, jeweils mit Quelle. Neue kommen über die Verwaltung dazu.
+export const AUKTION_STAND = '28.12.2026';
+export const AQ = {
+  ht: ['Haute Time', 'https://www.hautetime.com/christies-sothebys-geneva-watch-auction-results-2026/'], sw: ['Swisswatches Magazine', 'https://swisswatches-magazine.com/auction-season-watches-geneva-november-2026/'], bd: ['Businessdor', 'https://businessdor.com/new-york-watch-auctions-december-2026-results/'],
+  so: ['Sotheby’s', 'https://www.sothebys.com/en/departments/watches'], rl: ['La Revue du Luxe', 'https://larevueduluxe.com/de/kalender-luxusauktionen/'], cr: ['Auktionen Dr. Crott', 'https://uhren-muser.de/en/auction'], bo: ['Bonhams', 'https://www.bonhams.com/auctions/upcoming/'], wb: ['WatchBI', 'https://www.watchbi.com/de/events'], ot: ['Oracle Time', 'https://oracleoftime.com/events-calendar/'],
+};
+// [Uhr, Preis, Währung, Haus, Ort, Tag, Quelle]
+export const HAMMER = [
+  ['F.P. Journe Tourbillon Souverain „Souscription No. 13“', 8830000, '$', 'Phillips', 'New York', '2026-12-06', 'bd'], ['Akrivia AK-02 „Two Dials“', 7020000, '$', 'Phillips', 'New York', '2026-12-06', 'bd'], ['Patek Philippe 2499, zweite Serie, Rotgold', 5570000, '$', 'Phillips', 'New York', '2026-12-06', 'bd'],
+  ['Patek Philippe 3452/1 Dual Time', 5180000, '$', 'Christie’s', 'New York', '2026-12-04', 'bd'], ['Patek Philippe 1518, Gelbgold', 3630000, '$', 'Phillips', 'New York', '2026-12-06', 'bd'], ['Voutilainen World Time, Titan', 3290000, '$', 'Christie’s', 'New York', '2026-12-04', 'bd'], ['Patek Philippe 5374/300P, Platin', 3230000, '$', 'Sotheby’s', 'New York', '2026-12-07', 'bd'],
+  ['Simon Brette Chronomètre Artisans', 2600000, '$', 'Phillips', 'New York', '2026-12-06', 'bd'], ['Richard Mille RM 19-02 Tourbillon Fleur', 2050000, '$', 'Christie’s', 'New York', '2026-12-04', 'bd'], ['Patek Philippe Nautilus 5711 „Tiffany Blue“', 1920000, '$', 'Sotheby’s', 'New York', '2026-12-07', 'bd'], ['Rolex Daytona 6239, Sammlung Jerry Seinfeld', 533400, '$', 'Phillips', 'New York', '2026-12-06', 'bd'],
+  ['F.P. Journe Chronomètre à Résonance „Régence“, Platin', 8680500, 'CHF', 'Phillips', 'Genf', '2026-11-08', 'sw'], ['F.P. Journe Vagabondage I, II und III, Rotgold', 6709200, 'CHF', 'Christie’s', 'Genf', '2026-11-09', 'ht'], ['Patek Philippe 1436, Stahl, 1945', 6267000, 'CHF', 'Phillips', 'Genf', '2026-11-08', 'sw'], ['Rolex 6062 „Stelline“', 2334500, 'CHF', 'Phillips', 'Genf', '2026-11-08', 'sw'],
+  ['Patek Philippe Sky-Moon Tourbillon 5002, Gelbgold', 2292000, 'CHF', 'Sotheby’s', 'Genf', '2026-11-09', 'ht'], ['Patek Philippe 3970J, 1986', 2048000, 'CHF', 'Sotheby’s', 'Genf', '2026-11-09', 'ht'], ['Rolex Daytona 6241 „John Player Special“', 1905000, 'CHF', 'Phillips', 'Genf', '2026-11-08', 'sw'], ['George Daniels Millennium, Gelbgold, 2001', 1536000, 'CHF', 'Sotheby’s', 'Genf', '2026-11-09', 'ht'],
+  ['Patek Philippe 530, Stahl', 1117600, 'CHF', 'Phillips', 'Genf', '2026-11-08', 'sw'], ['Patek Philippe Nautilus 3700/1 „Khanjar“', 1024000, 'CHF', 'Christie’s', 'Genf', '2026-11-09', 'ht'], ['A. Lange & Söhne Lange 1 Tourbillon „25th Anniversary“', 524800, 'CHF', 'Christie’s', 'Genf', '2026-11-09', 'ht'],
+];
+// Gesamterlöse in Millionen US-Dollar: [Haus, Ort, Tag, Erlös, Lose, Quelle]
+export const ERLOESE = [['Phillips', 'Genf', '2026-11-08', 112.3, 217, 'ht'], ['Phillips', 'New York', '2026-12-06', 110.1, 196, 'bd'], ['Christie’s', 'Genf', '2026-11-09', 58.7, null, 'ht'], ['Sotheby’s', 'New York', '2026-12-07', 33.5, 201, 'bd'], ['Sotheby’s', 'Genf', '2026-11-09', 32.1, 181, 'ht'], ['Christie’s', 'New York', '2026-12-04', 29.4, 127, 'bd']];
+// Termine: von, bis, Titel, Haus, Ort, Art, Quelle, vage = nur der Monat steht fest
+export const TERMINE = [
+  { von: '2027-01-12', titel: 'Horlogerie de Collection', haus: 'Artcurial', ort: 'Paris', art: 'auktion', q: 'rl' }, { von: '2027-01-13', titel: 'Wristwatches', haus: 'Bonhams', ort: 'Dänemark, online', art: 'auktion', q: 'bo' },
+  { von: '2027-02-10', bis: '2027-02-24', titel: 'Fine Watches', haus: 'Sotheby’s', ort: 'London', art: 'auktion', q: 'so' }, { von: '2027-02-19', bis: '2027-02-22', titel: 'Inhorgenta', haus: 'Messe München', ort: 'München', art: 'messe', q: 'ot' },
+  { von: '2027-03-06', titel: 'British Watchmakers’ Day', haus: 'Lindley Hall', ort: 'London', art: 'messe', q: 'ot' }, { von: '2027-03-12', titel: 'Important Watches', haus: 'Sotheby’s', ort: 'Hongkong', art: 'auktion', q: 'so' },
+  { von: '2027-04-05', bis: '2027-04-11', titel: 'Watches and Wonders', haus: 'Palexpo', ort: 'Genf', art: 'messe', q: 'wb' }, { von: '2027-04-17', titel: '116. Auktion', haus: 'Auktionen Dr. Crott', ort: 'Mannheim, online', art: 'auktion', q: 'cr' },
+  { von: '2027-05-31', vage: 1, titel: 'Genfer Frühjahrsauktionen', haus: 'Phillips, Christie’s, Sotheby’s, Antiquorum', ort: 'Genf', art: 'auktion', q: 'wb' }, { von: '2027-05-26', titel: 'Important Watches', haus: 'Christie’s', ort: 'Hongkong', art: 'auktion', q: 'rl' },
+];

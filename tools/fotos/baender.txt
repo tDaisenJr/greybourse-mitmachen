@@ -1,0 +1,6 @@
+band-8a5230-leder|leder|7a4624||
+band-222222-leder-b23a3a|leder|141414|a83232|
+band-1b2a4c-textil-e9e3d2|textil|17294a||d9d2bd
+band-4a5138-kautschuk|kautschuk|3a4129||
+band-c3c8ce-stahl|stahl|c9ccd0||
+band-b79b74-leder|leder|a5865c|efe6d2|
