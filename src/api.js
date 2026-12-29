@@ -151,6 +151,9 @@ r('PUT', '/me', A, (c) => {
   if (b.city && b.bio) give(c, c.user.id, 'profile');
 });
 r('PUT', '/me/foto', A, (c) => { c.db.run('UPDATE users SET photo=? WHERE id=?', image(c, c.b.photo), c.user.id); });
+// Titelbild fürs Profil: fertiges Motiv, eigenes Foto oder eigenes Video mit Standbild
+r('PUT', '/me/titel', A, (c) => { const t = str(c.b.titel, 400, 'Titelbild'), motiv = /^motiv:(segeln|zigarre|poker|oldtimer|see|gruen)$/.test(t), film = !!c.env.okVideo?.(t); if (t && !motiv && !film && !c.env.okImage(t)) fail(400, 'Titelbild ist ungültig.');
+  c.db.run('UPDATE users SET titel=?,titel_bild=? WHERE id=?', t, film ? image(c, c.b.bild) : '', c.user.id); });
 r('PUT', '/me/lang', A, (c) => { c.db.run('UPDATE users SET lang=? WHERE id=?', one(c.b.lang, ['de', 'en'], 'Sprache'), c.user.id); });
 r('PUT', '/me/password', A, async (c) => {
   if (!(await c.env.verify(String(c.b.old || ''), c.user.pass))) fail(400, 'Das aktuelle Passwort stimmt nicht.');
@@ -184,7 +187,7 @@ r('DELETE', '/me', A, async (c) => {
     c.db.run("UPDATE messages SET text='[gelöscht]', image='' WHERE user_id=?", id); c.db.run("UPDATE chat SET text='[gelöscht]', image='' WHERE user_id=?", id);
     c.db.run("UPDATE posts SET text='[gelöscht]', image='' WHERE user_id=?", id); c.db.run("UPDATE comments SET text='[gelöscht]' WHERE user_id=?", id);
     c.db.run("UPDATE questions SET title='[gelöscht]', text='', image='' WHERE user_id=?", id); c.db.run("UPDATE answers SET text='[gelöscht]' WHERE user_id=?", id);
-    c.db.run("UPDATE users SET aura=0,plan='provision',email=?,pass='',name='Gelöschtes Konto',company='',vat='',city='',bio='',photo='',fokus='',dealer='none',admin=0,deleted=1 WHERE id=?", 'x' + id + '@geloescht.invalid', id);
+    c.db.run("UPDATE users SET aura=0,plan='provision',email=?,pass='',name='Gelöschtes Konto',company='',vat='',city='',bio='',photo='',titel='',titel_bild='',fokus='',dealer='none',admin=0,deleted=1 WHERE id=?", 'x' + id + '@geloescht.invalid', id);
   });
   return { token: '' };
 });
@@ -207,6 +210,7 @@ r('POST', '/push', A, (c) => {
   c.db.run('INSERT INTO push VALUES(?,?,?,?) ON CONFLICT(endpoint) DO UPDATE SET user_id=excluded.user_id,data=excluded.data', e, c.user.id, JSON.stringify(c.b).slice(0, 2000), c.now);
 });
 r('POST', '/upload', A, async (c) => ({ url: await c.env.saveImage(c.b.data, c.b.klein) }));
+r('POST', '/upload/film', A, async (c) => ({ url: await c.env.saveVideo(c.b.data) }));
 r('POST', '/report', A, (c) => {
   c.db.run('INSERT INTO reports(user_id,kind,target_id,reason,created) VALUES(?,?,?,?,?)', c.user.id, one(c.b.kind, ['listing', 'user', 'post', 'group', 'trade', 'question', 'answer', 'review'], 'Art'), int(c.b.id, 1, 1e12, 'Ziel', 1), str(c.b.reason, 500, 'Grund', 1), c.now);
   for (const a of c.db.all('SELECT id FROM users WHERE admin=1')) notify(c, a.id, 'Neue Meldung eingegangen', 'admin', 1);
@@ -593,7 +597,8 @@ const darf = (c, p) => p.group_id == null || needMember(c, p.group_id); // Beitr
 r('GET', '/posts/:id', A, (c) => { const p = post(c); if (p.group_id != null) canRead(c, p.group_id); return beitragVoll({ ...c, q: { alle: 1 } }, c.db.get(`SELECT p.*, ${USER} FROM posts p JOIN users u ON u.id=p.user_id WHERE p.id=?`, p.id)); });
 r('POST', '/posts/:id/like', A, (c) => {
   const p = post(c); darf(c, p);
-  if (!c.db.run('DELETE FROM likes WHERE post_id=? AND user_id=?', p.id, c.user.id).changes) c.db.run('INSERT INTO likes VALUES(?,?)', p.id, c.user.id);
+  if (!c.db.run('DELETE FROM likes WHERE post_id=? AND user_id=?', p.id, c.user.id).changes) { c.db.run('INSERT INTO likes VALUES(?,?)', p.id, c.user.id);
+    const t = `${c.user.name} gefällt dein Beitrag`; if (p.user_id !== c.user.id && !c.db.get('SELECT 1 FROM notifications WHERE user_id=? AND text=? AND link=?', p.user_id, t, 'beitrag-' + p.id)) notify(c, p.user_id, t, 'beitrag-' + p.id); }
   return { liked: !!c.db.get('SELECT 1 FROM likes WHERE post_id=? AND user_id=?', p.id, c.user.id), likes: c.db.get('SELECT COUNT(*) n FROM likes WHERE post_id=?', p.id).n };
 });
 r('POST', '/posts/:id/comments', A, (c) => {

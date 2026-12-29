@@ -1,7 +1,7 @@
 import { tr, setLang, getLang, loc, watchDom } from './shared/i18n.js';
 import { h, raw, html, $, eur, ago, clock, left, api, get, post, qs, spur } from './core.js';
 import { lesbar, seite, merke, vergiss, richtung, uebergang, warten, kopfTitel, reiterVor, reiterNach, unten, blaetter, ziehen, doppelt, herzFlug, tipp } from './fluss.js';
-import { upload, schneiden, schau, verh } from './bilder-form.js';
+import { upload, schneiden, filmen, schau, verh } from './bilder-form.js';
 import { see, seeLeben, eiAmSee } from './see.js';
 import { verstanden } from './tippen.js';
 import { plakat } from './plakat.js';
@@ -803,7 +803,7 @@ document.addEventListener('submit', async (e) => {
 });
 document.addEventListener('change', async (e) => {
   const t = e.target;
-  if (t.dataset.up) { const G = ['gebot', 'cover'].includes(t.dataset.up) && t.closest('form'); const files = [...t.files]; t.value = ''; if (!files.length) return; const rund = t.dataset.up === 'gesicht' || (t.dataset.up === 'eins' && t.closest('[data-form=profil]')); if (!rund) toast('Bild wird geladen'); try {
+  if (t.dataset.up) { const G = ['gebot', 'cover'].includes(t.dataset.up) && t.closest('form'); const files = [...t.files]; t.value = ''; if (!files.length) return; if (t.dataset.up.startsWith('titel')) { try { $('#dlg').close(); let x; if (files[0].type.startsWith('video')) x = await filmen(files[0]); else { const c = await schneiden(files[0], { fest: 2 }); x = c && { titel: await upload(c) }; } if (!x) return; await api('PUT', '/me/titel', x); toast('Titelbild geändert'); return reload(); } catch (e2) { return toast(e2.message); } } const rund = t.dataset.up === 'gesicht' || (t.dataset.up === 'eins' && t.closest('[data-form=profil]')); if (!rund) toast('Bild wird geladen'); try {
     if (t.dataset.up === 'gesicht') { const c = await schneiden(files[0], { rund: true }); if (!c) return; const photo = await upload(c); await api('PUT', '/me/foto', { photo }); me.photo = photo; toast('Profilbild geändert'); return reload(); }
     if (t.dataset.up === 'zeigen') { pics = []; for (const x of files.slice(0, 5)) pics.push(await upload(x)); return A['fd-neu']({ zeigen: 1 }); }
     if (t.dataset.up === 'gn') { $('#dlg').close(); await post(`/groups/${CH.g}/chat`, { image: await upload(files[0]), text: feld().value.trim() }); feld().value = ''; return pull?.(true); }

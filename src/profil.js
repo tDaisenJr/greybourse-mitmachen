@@ -16,13 +16,13 @@ function antwortzeit(c, id) {
   z.sort((a, b) => a - b); return z.length < 3 ? null : Math.max(1, Math.round(z[Math.floor((z.length - 1) / 2)]));
 }
 r('GET', '/users/:id', { market: 1 }, (c) => {
-  const u = c.db.get(`SELECT ${USER}, u.bio, u.fokus, u.motiv, u.board, u.last_day FROM users u WHERE u.id=? AND u.deleted=0`, c.p.id) || fail(404, 'Dieses Profil gibt es nicht.'), id = u.uid, ich = c.user?.id === id, zeigt = !!u.board || ich;
+  const u = c.db.get(`SELECT ${USER}, u.bio, u.fokus, u.motiv, u.titel, u.titel_bild, u.board, u.last_day FROM users u WHERE u.id=? AND u.deleted=0`, c.p.id) || fail(404, 'Dieses Profil gibt es nicht.'), id = u.uid, ich = c.user?.id === id, zeigt = !!u.board || ich;
   if (u.upriv && !ich) return { ...pub(u), folgt: folgeInfo(c, id).folgt };
   const privat = !!u.upriv; u.upriv = 0; // Dir selbst zeigt dein Profil weiter alles
   const reviews = c.db.all(`SELECT r.id,r.stars,r.s_desc,r.s_ship,r.s_talk,r.text,r.tags,r.reply,r.created,o.title,o.seller_id=r.target_id sold,(SELECT url FROM images WHERE listing_id=o.listing_id ORDER BY pos LIMIT 1) image, ${USER} FROM (SELECT * FROM reviews WHERE target_id=? AND ${SICHT}) r JOIN users u ON u.id=r.author_id JOIN orders o ON o.id=r.order_id ORDER BY r.created DESC, r.id DESC LIMIT 200`, id)
     .map((x) => ({ id: x.id, stars: x.stars, s_desc: x.s_desc, s_ship: x.s_ship, s_talk: x.s_talk, text: x.text, tags: x.tags ? x.tags.split('|') : [], reply: x.reply, created: x.created, title: x.title, sold: x.sold, image: x.image || '', name: x.uname, author: pub(x) }));
   const n = (s, ...a) => c.db.get(s, ...a).n, tags = {}; for (const x of reviews) for (const t of x.tags) tags[t] = (tags[t] || 0) + 1;
-  return { ...pub(u), selbstPrivat: privat, ...folgeInfo(c, id), bio: u.bio, fokus: u.fokus ? u.fokus.split('|') : [], motiv: u.motiv || 'guilloche', badges: badges(c, id), cards: cardCounts(c, id), fields: fields(c, id),
+  return { ...pub(u), selbstPrivat: privat, ...folgeInfo(c, id), bio: u.bio, fokus: u.fokus ? u.fokus.split('|') : [], motiv: u.motiv || 'guilloche', titel: u.titel || '', titelBild: u.titel_bild || '', badges: badges(c, id), cards: cardCounts(c, id), fields: fields(c, id),
     detail: c.db.get(`SELECT ROUND(AVG(s_desc),1) d, ROUND(AVG(s_ship),1) s, ROUND(AVG(s_talk),1) t, SUM(stars=5) s5, SUM(stars=4) s4, SUM(stars=3) s3, SUM(stars=2) s2, SUM(stars=1) s1 FROM reviews WHERE target_id=? AND ${SICHT}`, id),
     offers: n("SELECT COUNT(*) n FROM listings WHERE seller_id=? AND status='active' AND group_id IS NULL", id), sold: n("SELECT COUNT(*) n FROM orders WHERE seller_id=? AND status='received'", id), bought: n("SELECT COUNT(*) n FROM orders WHERE buyer_id=? AND status='received'", id),
     antwort: antwortzeit(c, id), aktiv: zeigt && u.last_day ? (u.last_day === today(c.now) ? 'heute' : Date.parse(u.last_day) > c.now - 7 * DAY ? 'woche' : null) : null,

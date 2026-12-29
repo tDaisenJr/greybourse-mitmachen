@@ -7,8 +7,8 @@ import { fileURLToPath } from 'node:url';
 import { handle, listingForShare } from './api.js';
 
 const PUB = fileURLToPath(new URL('../public', import.meta.url));
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.mp4': 'video/mp4', '.json': 'application/json; charset=utf-8', '.webmanifest': 'application/manifest+json', '.txt': 'text/plain; charset=utf-8' };
-const CSP = "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'";
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.mp4': 'video/mp4', '.webm': 'video/webm', '.json': 'application/json; charset=utf-8', '.webmanifest': 'application/manifest+json', '.txt': 'text/plain; charset=utf-8' };
+const CSP = "default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'";
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
 // Eigene Textdateien gehen komprimiert raus, einmal gepackt und dann im Speicher gehalten
@@ -40,7 +40,7 @@ export function makeServer(db, env, { trustProxy = false, limits = true } = {}) 
           if (req.headers['x-app'] !== '1') return send(403, '{"error":"Anfrage abgelehnt."}');
           if (['/login', '/register', '/forgot', '/reset'].includes(p) && limited('auth' + ip, 20, 15 * 60000)) return send(429, '{"error":"Zu viele Versuche. Warte 15 Minuten."}');
           if (limited('w' + ip, 240, 60000)) return send(429, '{"error":"Zu viele Anfragen. Warte kurz."}');
-          const max = p === '/upload' ? 9e6 : 3e5, parts = []; let n = 0;
+          const max = p.startsWith('/upload') ? 9e6 : 3e5, parts = []; let n = 0;
           for await (const x of req) { n += x.length; if (n > max) { send(413, '{"error":"Das ist zu groß."}', undefined, { connection: 'close' }); return req.destroy(); } parts.push(x); }
           try { body = JSON.parse(Buffer.concat(parts).toString() || '{}'); } catch { return send(400, '{"error":"Anfrage ungültig."}'); }
           if (!body || typeof body !== 'object' || Array.isArray(body)) body = {};
@@ -74,11 +74,11 @@ export function makeServer(db, env, { trustProxy = false, limits = true } = {}) 
       if (req.headers['if-none-match'] === tag) { res.writeHead(304); return res.end(); }
       if (!up && /\.(js|css|json|svg)$/.test(file)) { res.setHeader('vary', 'accept-encoding'); if (/\bgzip\b/.test(req.headers['accept-encoding'] || '')) { const b = gepackt(file, tag); res.writeHead(200, { 'content-type': TYPES[extname(file)] || 'application/octet-stream', 'content-encoding': 'gzip', 'content-length': b.length }); return res.end(req.method === 'HEAD' ? undefined : b); } }
       // Videos in Stücken: Safari spielt sie sonst nicht ab
-      const rg = extname(file) === '.mp4' && /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || ''); if (extname(file) === '.mp4') res.setHeader('accept-ranges', 'bytes');
+      const rg = /\.(mp4|webm)$/.test(file) && /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || ''); if (/\.(mp4|webm)$/.test(file)) res.setHeader('accept-ranges', 'bytes');
       if (rg && (rg[1] || rg[2])) {
         const von = rg[1] ? +rg[1] : Math.max(0, st.size - +rg[2]), bis = rg[1] && rg[2] ? Math.min(+rg[2], st.size - 1) : st.size - 1;
         if (von > bis) { res.writeHead(416, { 'content-range': `bytes */${st.size}` }); return res.end(); }
-        res.writeHead(206, { 'content-type': 'video/mp4', 'content-range': `bytes ${von}-${bis}/${st.size}`, 'content-length': bis - von + 1 }); if (req.method === 'HEAD') return res.end();
+        res.writeHead(206, { 'content-type': TYPES[extname(file)], 'content-range': `bytes ${von}-${bis}/${st.size}`, 'content-length': bis - von + 1 }); if (req.method === 'HEAD') return res.end();
         return createReadStream(file, { start: von, end: bis }).on('error', () => res.destroy()).pipe(res);
       }
       res.writeHead(200, { 'content-type': TYPES[extname(file)] || 'application/octet-stream', 'content-length': st.size });

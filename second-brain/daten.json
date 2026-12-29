@@ -1,0 +1,75 @@
+{
+ "bereiche": [
+  {"name": "Einstieg", "wer": "Alle, noch ohne Konto", "ansichten": [
+   ["Startseite", "start", "gast", "Handelsplattform zuerst: laufende Uhren, letzte Bewegungen, Preise. Danach, was Clubs und Händler davon haben.", []],
+   ["Anmelden", "login", "gast", "E-Mail und Passwort. Das Bild wechselt täglich, die Begrüßung nach Tageszeit.", [12]],
+   ["Einladung", "registrieren", "gast", "Rein kommt nur, wer eine Einladung hat.", [3]],
+   ["Passwort vergessen", "vergessen", "gast", "Schickt einen Link zum Zurücksetzen.", [3]],
+   ["Tarife", "preise", "gast", "Provision oder Flatrate, mit Rechner.", []],
+   ["App laden", "app", "gast", "Anleitung für iPhone und Android, ganz ohne Store.", [13]]]},
+  {"name": "Marktplatz", "wer": "Käufer und Sammler", "ansichten": [
+   ["Start", "start", "", "Uhren im Fokus, Uhren von Bekannten, Preissenkungen, Neues. Unten der Feed aus den Clubs.", []],
+   ["Markt", "markt", "", "Alle Uhren mit Filtern, Preisverlauf, Vergleich und Standort.", []],
+   ["Markt als Liste", "markt", "liste", "Dieselben Uhren dicht untereinander, für Leute, die Zahlen lesen.", []],
+   ["Uhr ansehen", "angebot-1", "", "Fotos in voller Größe, Preis im Vergleich, Uhrenpass und Verkäufer.", [5, 7]],
+   ["Vintage", "vintage", "", "Eigene Ecke für alles, was älter als 25 Jahre ist.", []],
+   ["Referenz", "referenz-126610LN", "", "Alle Angebote und Preise zu einem Modell, dazu ein Preisalarm.", [9]],
+   ["Geprüfte Händler", "haendler", "", "Liste nach Bewertung, mit Ort.", [6]],
+   ["Merkliste", "merkliste", "", "Gemerkte Uhren an einem Ort.", []],
+   ["Suchalarm", "alarm-neu", "", "Modell, Preis, Zustand und Ort festlegen, die App meldet sich.", [3]]]},
+  {"name": "Profile", "wer": "Sammler und Händler", "ansichten": [
+   ["Eigenes Profil", "profil-1", "", "Titelbild oder Video, Fotos der eigenen Uhren, Spruch, Verkäufe und Bewertungen.", []],
+   ["Anderes Profil", "profil-4", "", "Folgen, schreiben, gemeinsame Clubs sehen.", []],
+   ["Bewertungen", "profil-4-bewertungen", "", "Bewerten darf nur, wer miteinander gehandelt hat. Beide tun es verdeckt.", []],
+   ["Beitrag", "beitrag-7", "", "Foto mit Kommentaren. Doppelt tippen heißt: gefällt mir.", []],
+   ["Meine Sammlung", "sammlung", "", "Eigene Uhren mit Kaufpreis und heutigem Wert.", [9]]]},
+  {"name": "Kaufen und verkaufen", "wer": "Private und Händler", "ansichten": [
+   ["Verkaufen", "verkaufen", "", "Drei Schritte. Bekannte Referenzen füllen die Daten selbst aus.", [5]],
+   ["Käufe und Verkäufe", "kaeufe", "", "Alle Geschäfte mit ihrem Stand.", []],
+   ["Ein Kauf", "kauf-1", "", "Vereinbart, bezahlt, unterwegs, angekommen, bewertet.", [1, 2]],
+   ["Neues", "mitteilungen", "", "Angebote, Zahlungen, Treffen und Antworten.", []]]},
+  {"name": "Händler", "wer": "Geprüfte Händler", "ansichten": [
+   ["Händlerbörse", "boerse", "", "Angebote und Gesuche unter Kollegen. „Passt zu mir“ gleicht mit dem eigenen Lager ab.", []],
+   ["Suchen oder anbieten", "boerse-neu", "", "Nachricht aus WhatsApp einfügen, die App erkennt Uhr, Baujahr und Budget.", [8]],
+   ["Lager", "kontor", "", "Einkauf, Marge und Standtage. Kollegen sehen davon nichts.", []],
+   ["Auftrag", "deal-1", "", "Zeigt bei jedem Angebot, ob es passt und was nach Steuer bleibt.", []],
+   ["Abrechnung", "abrechnung", "", "Gebühren im Monat und Vergleich mit der Flatrate.", [8]]]},
+  {"name": "Clubs und Chats", "wer": "Mitglieder", "ansichten": [
+   ["Alle Chats", "clubs", "", "Clubs und Gespräche in einer Liste.", [10]],
+   ["Club-Chat", "clubs-3", "", "Umfragen, Preis-Tipp, Uhren zeigen und eine Runde Poker.", [10]],
+   ["Clubs finden", "entdecken", "", "Eigene Clubs mit Titelbild und offene Gruppen.", []],
+   ["Treffen", "club-3-treffen", "", "Termine mit Zusage und Plätzen.", []],
+   ["Club gründen", "club-neu", "", "Titelbild, Farbe und Wappen aussuchen, die Vorschau läuft mit.", []],
+   ["Fragen", "fragen", "", "Antworten zählen erst, wenn andere zustimmen.", []]]},
+  {"name": "Gaudi Maxxing", "wer": "Alle, die Lust haben", "ansichten": [
+   ["Übersicht", "gaudi", "", "Gaudi Card, Tagesregatta, Spiele und Zahlen an einem Ort.", []],
+   ["Spielen", "spielen", "", "Drei kurze Aufgaben am Tag.", [14]],
+   ["Kartenblatt", "blatt", "", "Sechzehn Karten für Erreichtes.", []],
+   ["Rangliste", "bestenliste", "", "Mitglieder und Clubs im Vergleich.", []],
+   ["Handelsparkett", "parkett", "", "Drei Uhren, zwölf Sekunden, Spielgeld.", []],
+   ["Prämien", "aura", "", "Aura gegen weniger Gebühr oder einen Platz im Schaufenster.", []],
+   ["Uhrenpreise", "zeitung-preise", "", "Neun bekannte Modelle seit 1968, jeder Punkt mit Quelle.", []],
+   ["Zeitung", "zeitung", "", "Jeden Morgen Meldungen aus der Uhrenwelt.", []]]},
+  {"name": "Konto", "wer": "Jeder für sich", "ansichten": [
+   ["Ich", "konto", "", "Alles Eigene auf einer Seite.", []],
+   ["Profil bearbeiten", "konto-profil", "", "Name, Spruch, Ort und ob das Profil privat ist.", []],
+   ["Freunde einladen", "konto-einladen", "", "Link für eine Person, mit Ablaufdatum.", []]]}
+ ],
+ "ideen": [
+  [1, "Zahlung mit Käuferschutz", "Das Geld liegt bei einem lizenzierten Anbieter, bis die Uhr da ist.", 0],
+  [2, "Versand für teure Uhren", "Einen Wertkurier direkt in der App buchen.", 0],
+  [3, "E-Mails verschicken", "Der Versand ist eingebaut, aber noch nicht angeschlossen.", 0],
+  [4, "Auf echten Handys testen", "Bisher nur simuliert geprüft. Jeder Test auf einem echten Gerät hilft.", 0],
+  [5, "Fotos nach Plan", "Beim Einstellen feste Ansichten verlangen: Zifferblatt, Rückseite, Schließe, Papiere.", 1],
+  [6, "Händler schneller prüfen", "Umsatzsteuer-Nummern automatisch abfragen statt von Hand.", 1],
+  [7, "Gestohlene Uhren erkennen", "Seriennummern auch mit externen Datenbanken abgleichen.", 1],
+  [8, "Mehr Papierkram abnehmen", "Text aus Fotos erkennen, Rechnungen automatisch schreiben.", 1],
+  [9, "Mehr Vergleichspreise", "Seltene Modelle haben zu wenige Inserate für einen guten Vergleich.", 2],
+  [10, "Chat ohne Nachfragen", "Der Chat fragt alle 3 Sekunden nach. Schöner wäre ein Strom mit Server-Sent Events.", 1],
+  [11, "Browser-Tests", "Getestet wird bisher der Server. Die Oberfläche klickt noch niemand automatisch durch.", 1],
+  [12, "Anmelden mit Passkey", "Face ID statt Passwort.", 2],
+  [13, "App Store und Google Play", "Als Web-App läuft alles ohne Store. Ein Eintrag hilft, gefunden zu werden.", 2],
+  [14, "Mehr Leben am See", "Neue Boote, Wetter und Figuren für die Tagesregatta.", 2]
+ ],
+ "stufen": ["Zuerst", "Bald", "Später"]
+}

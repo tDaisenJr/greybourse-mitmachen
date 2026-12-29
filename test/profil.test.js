@@ -19,3 +19,10 @@ test('Uhr zeigen: Raster, mehrere Bilder, Mögen, Kommentar', async () => {
 test('Privates Profil zeigt anderen keine Fotos', async () => {
   await du('PUT', '/me', { name: me.name, city: 'München', country: 'Deutschland', bio: '', privat_da: 1, privat: 1 }); assert.equal((await mira('GET', `/users/${me.id}/posts`)).total, 0); assert.ok((await du('GET', `/users/${me.id}/posts`)).total > 0);
 });
+test('Titelbild: Motiv, Foto, Video, aber nichts Fremdes', async () => {
+  await tom('PUT', '/me/titel', { titel: 'motiv:poker' }); const id = (await tom('GET', '/config')).user.id; assert.equal((await mira('GET', '/users/' + id)).titel, 'motiv:poker');
+  const { url } = await tom('POST', '/upload/film', { data: 'data:video/mp4;base64,' + Buffer.concat([Buffer.alloc(4), Buffer.from('ftypisom'), Buffer.alloc(40)]).toString('base64') }); assert.match(url, /\.mp4$/); await tom('PUT', '/me/titel', { titel: url, bild: B });
+  const p = await mira('GET', '/users/' + id); assert.equal(p.titel, url); assert.equal(p.titelBild, B);
+  for (const t of ['https://fremd.de/x.mp4', 'motiv:quatsch', '/uploads/../geheim.mp4']) await wirft(tom('PUT', '/me/titel', { titel: t }), 400); await wirft(tom('POST', '/upload/film', { data: 'data:video/mp4;base64,AAAAAAAAAAAAAAAA' }), 400);
+  await tom('PUT', '/me', { name: 'Tom', city: 'Berlin', country: 'Deutschland', bio: '', privat_da: 1, privat: 1 }); assert.equal((await mira('GET', '/users/' + id)).titel, undefined);
+});

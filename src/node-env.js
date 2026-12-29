@@ -52,6 +52,14 @@ export function makeEnv(db, dir, o = {}) {
     // Rechnet auch bei unbekannter E-Mail, damit die Antwortzeit nichts verrät
     verify: async (p, h) => { const [s, k] = (h || DUMMY).split(':'); return timingSafeEqual(await kdf(p, Buffer.from(s, 'hex')), Buffer.from(k, 'hex')) && !!h; },
     okImage: (u) => /^\/uploads\/[A-Za-z0-9_-]{20,40}\.(jpg|png|webp)$/.test(u) || (o.demo && /^(zeichnung|band):[a-z0-9,]+$/.test(u)),
+    okVideo: (u) => /^\/uploads\/[A-Za-z0-9_-]{20,40}\.(mp4|webm)$/.test(u),
+    // Kurze Filme fürs Titelbild. Die App rechnet sie vorher klein, ohne Ton und ohne Ortsangabe.
+    saveVideo: async (data) => {
+      const m = /^data:video\/(mp4|webm);base64,([A-Za-z0-9+/=]+)$/.exec(String(data || '')); if (!m) throw new Err(400, 'Bitte lade ein Video als MP4 oder WebM hoch.');
+      const b = Buffer.from(m[2], 'base64'); if (b.length > 6e6) throw new Err(400, 'Das Video ist zu groß.');
+      if (m[1] === 'mp4' ? b.toString('latin1', 4, 8) !== 'ftyp' : b.length < 4 || b.readUInt32BE(0) !== 0x1a45dfa3) throw new Err(400, 'Diese Datei ist kein gültiges Video.');
+      const name = randomBytes(18).toString('base64url') + '.' + m[1]; await writeFile(join(uploads, name), b); return '/uploads/' + name;
+    },
     // Maße stehen im Dateinamen (…-1600x1200.webp). Mit kleiner Fassung endet er auf k, die kleine auf s.
     saveImage: async (data, klein) => {
       const a = pruefe(data), b = klein ? pruefe(klein) : null, stamm = randomBytes(18).toString('base64url') + (a.w ? `-${a.w}x${a.h}` : ''), mit = b && a.w && a.end === b.end && b.b.length < a.b.length;

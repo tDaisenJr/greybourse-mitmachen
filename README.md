@@ -15,7 +15,7 @@ Ich baue das nicht für die Schublade und möchte es nicht allein bauen. Schau r
 **Ein Klick, und die App läuft mit Beispieldaten in deinem Browser.** Nichts installieren, nur ein GitHub-Konto. Der erste Start dauert ein paar Minuten und nutzt dein kostenloses Kontingent bei GitHub.
 Anmelden mit `haendler@demo.test` und dem Passwort `unruh-demo`.
 
-[Aufgabe aussuchen](#such-dir-eine-aufgabe) | [Technik ansehen](#so-ist-es-gebaut) | [Eigene Kopie machen](https://github.com/tDaisenJr/greybourse-mitmachen/fork) | [Idee vorschlagen](https://github.com/tDaisenJr/greybourse-mitmachen/issues/new?template=idee.yml) | [ZIP laden](https://github.com/tDaisenJr/greybourse-mitmachen/archive/refs/heads/main.zip)
+[Aufgabe aussuchen](#such-dir-eine-aufgabe) | [Second Brain öffnen](second-brain/README.md) | [Technik ansehen](#so-ist-es-gebaut) | [Eigene Kopie machen](https://github.com/tDaisenJr/greybourse-mitmachen/fork) | [Idee vorschlagen](https://github.com/tDaisenJr/greybourse-mitmachen/issues/new?template=idee.yml) | [ZIP laden](https://github.com/tDaisenJr/greybourse-mitmachen/archive/refs/heads/main.zip)
 
 ## Drück mal C
 
@@ -24,6 +24,12 @@ Anmelden mit `haendler@demo.test` und dem Passwort `unruh-demo`.
 In der Demo zeigt die Taste **C**, welcher Code gerade läuft: jede Funktion, jede Anfrage an den Server, mit Zeit in Millisekunden. Du klickst auf etwas und siehst sofort, wo du es ändern kannst.
 
 Nebenbei sind zehn Fundstücke versteckt. Eins davon braucht drei schnelle Klicks auf das Logo.
+
+## Die ganze App in einem Bild
+
+[![Alle 46 Ansichten der App als Handys, nach Bereichen sortiert, mit nummerierten Ideen](second-brain/bilder/karte.jpg)](second-brain/README.md)
+
+Das ist mein Second Brain: 46 Ansichten, zu jeder der passende Code, dazu 14 offene Ideen. Klick auf das Bild und such dir eine Ecke aus.
 
 ## Was drinsteckt
 
@@ -69,9 +75,9 @@ Personen, Angebote und Bewertungen auf den Bildern sind erfunden, die Uhrenbilde
 |---|---|
 | **1** Abhängigkeit | nur `web-push`, für Mitteilungen aufs Handy |
 | **0** Bauschritte | Datei speichern, Seite neu laden, fertig |
-| **160** Endpunkte | in reinem JavaScript, ohne Express |
+| **162** Endpunkte | in reinem JavaScript, ohne Express |
 | **51** Tabellen | in einer einzigen SQLite-Datei |
-| **81** Tests | in etwa fünf Sekunden durch |
+| **82** Tests | in etwa fünf Sekunden durch |
 
 ```mermaid
 %%{init: {'theme':'base','themeVariables':{'primaryColor':'#12382b','primaryTextColor':'#ffffff','primaryBorderColor':'#0f2e23','lineColor':'#7d8f84','clusterBkg':'#c3cbc0','clusterBorder':'#9dab9f','titleColor':'#0f2e23','edgeLabelBackground':'#12382b','actorBkg':'#12382b','actorTextColor':'#ffffff','actorBorder':'#0f2e23','actorLineColor':'#7d8f84','signalColor':'#7d8f84','signalTextColor':'#7d8f84','noteBkgColor':'#c3cbc0','noteTextColor':'#0f2e23','labelBoxBkgColor':'#c3cbc0','labelTextColor':'#0f2e23','loopTextColor':'#7d8f84'}}}%%
